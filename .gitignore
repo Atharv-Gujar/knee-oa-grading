@@ -44,3 +44,6 @@ kaggle.json
 wandb/
 
 outputs/runs/*_smoke/
+
+# Keep run evidence in Git (checkpoints stay ignored)
+!outputs/runs/*/metrics.json
