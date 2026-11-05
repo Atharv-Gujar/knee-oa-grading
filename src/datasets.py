@@ -65,14 +65,12 @@ class KneeOADataset(Dataset):
         self.transform = transform
         self.use_clahe = use_clahe
 
-        # Set up the CLAHE object (only created once for efficiency)
-        if self.use_clahe:
-            self.clahe = cv2.createCLAHE(
-                clipLimit=clahe_clip_limit,
-                tileGridSize=(clahe_tile_grid_size, clahe_tile_grid_size),
-            )
-        else:
-            self.clahe = None
+        # Store only the CLAHE parameters, NOT a cv2.CLAHE object.
+        # cv2.CLAHE is not picklable on Windows, which causes DataLoader
+        # workers (num_workers > 0) to crash with TypeError.
+        # The object is created lazily per __getitem__ call and not stored.
+        self._clahe_clip_limit = clahe_clip_limit
+        self._clahe_tile_grid_size = clahe_tile_grid_size
 
         # Build the list of (image_path, label) pairs
         self.samples: list[tuple[Path, int]] = []
@@ -107,9 +105,15 @@ class KneeOADataset(Dataset):
         if img is None:
             raise RuntimeError(f"Failed to load image: {img_path}")
 
-        # Optional CLAHE contrast enhancement
-        if self.use_clahe and self.clahe is not None:
-            img = self.clahe.apply(img)
+        # Optional CLAHE contrast enhancement.
+        # The cv2.CLAHE object is created here (not stored on self) to avoid
+        # pickling errors in DataLoader workers on Windows.
+        if self.use_clahe:
+            _clahe = cv2.createCLAHE(
+                clipLimit=self._clahe_clip_limit,
+                tileGridSize=(self._clahe_tile_grid_size, self._clahe_tile_grid_size),
+            )
+            img = _clahe.apply(img)
 
         # Convert grayscale to 3-channel (pretrained models expect 3 channels)
         img = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
