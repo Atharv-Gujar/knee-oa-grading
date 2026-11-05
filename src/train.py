@@ -251,21 +251,24 @@ def get_git_commit() -> str:
 
 def get_key_package_versions() -> dict[str, str]:
     """Return versions of key packages as a dict."""
-    packages = ["torch", "torchvision", "timm", "albumentations",
-                "numpy", "pandas", "scikit-learn", "opencv-python",
-                "grad-cam", "PyYAML"]
-    versions: dict[str, str] = {}
     import importlib.metadata
+    packages = ["torch", "torchvision", "timm", "albumentations",
+                "numpy", "pandas", "scikit-learn", "PyYAML", "grad-cam"]
+    versions: dict[str, str] = {}
     for pkg in packages:
         try:
             versions[pkg] = importlib.metadata.version(pkg)
         except importlib.metadata.PackageNotFoundError:
-            # try common alternate distribution names
-            alt = pkg.replace("-", "_").lower()
             try:
-                versions[pkg] = importlib.metadata.version(alt)
+                versions[pkg] = importlib.metadata.version(pkg.replace("-", "_").lower())
             except importlib.metadata.PackageNotFoundError:
                 versions[pkg] = "not-found"
+    # cv2 does not expose a standard dist-info name; use the module attribute directly
+    try:
+        import cv2
+        versions["opencv-python"] = cv2.__version__
+    except ImportError:
+        versions["opencv-python"] = "not-found"
     return versions
 
 

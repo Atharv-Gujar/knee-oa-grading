@@ -263,6 +263,10 @@ def get_dataloaders(cfg: dict) -> dict[str, DataLoader]:
     sampler_cfg = cfg.get("sampler", {})
     batch_size = cfg.get("training", {}).get("batch_size", 32)
     num_workers = data_cfg.get("num_workers", 2)
+    # persistent_workers=True eliminates per-epoch worker restart overhead (~14s/epoch
+    # on RTX 3050 Ti with num_workers=2). Has no effect on results. Default: True.
+    # Only meaningful when num_workers > 0.
+    persistent = data_cfg.get("persistent_workers", True) and num_workers > 0
 
     # CLAHE settings (ablation: on/off)
     use_clahe = preproc_cfg.get("use_clahe", False)
@@ -317,6 +321,7 @@ def get_dataloaders(cfg: dict) -> dict[str, DataLoader]:
             num_workers=num_workers,
             pin_memory=True,
             drop_last=True,
+            persistent_workers=persistent,
         ),
         "val": DataLoader(
             val_ds,
@@ -324,6 +329,7 @@ def get_dataloaders(cfg: dict) -> dict[str, DataLoader]:
             shuffle=False,
             num_workers=num_workers,
             pin_memory=True,
+            persistent_workers=persistent,
         ),
         "test": DataLoader(
             test_ds,
@@ -331,6 +337,7 @@ def get_dataloaders(cfg: dict) -> dict[str, DataLoader]:
             shuffle=False,
             num_workers=num_workers,
             pin_memory=True,
+            persistent_workers=persistent,
         ),
     }
 
