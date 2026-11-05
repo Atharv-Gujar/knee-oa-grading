@@ -45,3 +45,4 @@ The first 4 runs (`resnet50_base/clahe_s42/s43`) were trained without it.
 | 2026-11-05 20:12 | efficientnet_b0_base_s42 | efficientnet_b0_base_s42.yaml | 6ce570b | completed |
 | 2026-11-05 20:20 | efficientnet_b0_base_s43 | efficientnet_b0_base_s43.yaml | 6ce570b | completed |
 | 2026-11-05 20:30 | efficientnet_b0_base_s44 | efficientnet_b0_base_s44.yaml | 6ce570b | completed |
+| 2026-11-05 21:20 | densenet121_wce_s42_smoke | densenet121_wce_s42.yaml | 4038044 | completed |
