@@ -1,0 +1,46 @@
+# Data and model artifacts
+data/
+outputs/checkpoints/
+outputs/metrics/
+*.onnx
+*.pt
+*.pth
+
+# Keep figures (small)
+!outputs/figures/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Secrets & credentials
+.env
+*.json
+!configs/*.yaml
+kaggle.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# W&B
+wandb/
+
+outputs/runs/*_smoke/

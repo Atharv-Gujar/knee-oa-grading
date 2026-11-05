@@ -1,0 +1,16 @@
+split,grade,count
+train,0,2286
+train,1,1046
+train,2,1516
+train,3,757
+train,4,173
+val,0,328
+val,1,153
+val,2,212
+val,3,106
+val,4,27
+test,0,639
+test,1,296
+test,2,447
+test,3,223
+test,4,51

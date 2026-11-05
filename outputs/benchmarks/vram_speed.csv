@@ -1,0 +1,8 @@
+model,batch_size,peak_vram_mb,train_s_per_epoch,val_s_per_epoch,total_s_per_epoch,ep30_estimate_min,gpu,total_vram_mb,amp,num_workers,dataset_train,dataset_val
+resnet50,16,1092,32.7,2.1,34.8,17.4,NVIDIA GeForce RTX 3050 Ti Laptop GPU,4294,true,0,5778,826
+resnet50,32,1805,28.0,1.5,29.5,14.8,NVIDIA GeForce RTX 3050 Ti Laptop GPU,4294,true,0,5778,826
+densenet121,16,1207,38.2,2.4,40.6,20.3,NVIDIA GeForce RTX 3050 Ti Laptop GPU,4294,true,0,5778,826
+densenet121,32,2271,31.4,1.7,33.1,16.6,NVIDIA GeForce RTX 3050 Ti Laptop GPU,4294,true,0,5778,826
+efficientnet_b0,16,805,19.4,5.2,24.6,12.3,NVIDIA GeForce RTX 3050 Ti Laptop GPU,4294,true,0,5778,826
+efficientnet_b0,32,1531,16.7,4.7,21.4,10.7,NVIDIA GeForce RTX 3050 Ti Laptop GPU,4294,true,0,5778,826
+
