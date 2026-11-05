@@ -1,0 +1,12 @@
+run_tag,model,variant,seed,clahe,loss,best_epoch,git_commit,num_samples,val_accuracy,val_macro_f1,val_qwk,val_mae,within_one_acc,recall_KL0,prec_KL1,recall_KL1,recall_KL2,recall_KL3,recall_KL4
+densenet121_base_s42,densenet121,base,42,False,cross_entropy,14,n/a,826,0.6586,0.6949,0.7989,0.4104,0.9334,0.7378,0.3734,0.3856,0.6792,0.7075,0.8889
+densenet121_base_s43,densenet121,base,43,False,cross_entropy,12,n/a,826,0.6683,0.6944,0.8039,0.4031,0.931,0.7287,0.4088,0.4248,0.6745,0.7642,0.8889
+densenet121_base_s44,densenet121,base,44,False,cross_entropy,19,n/a,826,0.655,0.6908,0.7948,0.4177,0.931,0.7348,0.3636,0.366,0.6698,0.7358,0.8889
+efficientnet_b0_base_s42,efficientnet_b0,base,42,False,cross_entropy,12,n/a,826,0.6332,0.6565,0.7534,0.4649,0.908,0.7439,0.3595,0.3595,0.6274,0.6698,0.7407
+efficientnet_b0_base_s43,efficientnet_b0,base,43,False,cross_entropy,15,n/a,826,0.6053,0.6211,0.7347,0.5109,0.8898,0.7439,0.3603,0.3203,0.5566,0.6226,0.8519
+efficientnet_b0_base_s44,efficientnet_b0,base,44,False,cross_entropy,25,n/a,826,0.6271,0.6484,0.7512,0.4806,0.8971,0.7317,0.3846,0.3595,0.5991,0.6887,0.8519
+resnet50_base_s42,resnet50,base,42,False,cross_entropy,22,n/a,826,0.6671,0.6715,0.8042,0.4092,0.9249,0.7927,0.4091,0.2941,0.6887,0.717,0.8889
+resnet50_base_s43,resnet50,base,43,False,cross_entropy,29,n/a,826,0.6574,0.6742,0.7913,0.4262,0.9189,0.7957,0.3796,0.268,0.6745,0.6792,0.963
+resnet50_base_s44,resnet50,base,44,False,cross_entropy,29,n/a,826,0.6671,0.6706,0.7968,0.4177,0.9177,0.8262,0.3636,0.2092,0.6698,0.783,0.8519
+resnet50_clahe_s42,resnet50,clahe,42,True,cross_entropy,30,n/a,826,0.6501,0.657,0.7878,0.4383,0.914,0.7896,0.3448,0.1961,0.684,0.7358,0.9259
+resnet50_clahe_s43,resnet50,clahe,43,True,cross_entropy,28,n/a,826,0.6562,0.6666,0.7843,0.4334,0.9153,0.7896,0.3789,0.2353,0.6934,0.717,0.8889
