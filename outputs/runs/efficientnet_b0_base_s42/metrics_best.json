@@ -1,0 +1,132 @@
+{
+  "accuracy": 0.6331719128329297,
+  "macro_f1": 0.6565351339872035,
+  "quadratic_weighted_kappa": 0.7534055629474752,
+  "mae_grades": 0.4648910411622276,
+  "within_one_grade_accuracy": 0.9079903147699758,
+  "per_class": {
+    "KL0": {
+      "precision": 0.7113702623906706,
+      "recall": 0.7439024390243902,
+      "f1": 0.7272727272727273,
+      "support": 328
+    },
+    "KL1": {
+      "precision": 0.35947712418300654,
+      "recall": 0.35947712418300654,
+      "f1": 0.35947712418300654,
+      "support": 153
+    },
+    "KL2": {
+      "precision": 0.5990990990990991,
+      "recall": 0.6273584905660378,
+      "f1": 0.6129032258064516,
+      "support": 212
+    },
+    "KL3": {
+      "precision": 0.8068181818181818,
+      "recall": 0.6698113207547169,
+      "f1": 0.7319587628865979,
+      "support": 106
+    },
+    "KL4": {
+      "precision": 1.0,
+      "recall": 0.7407407407407407,
+      "f1": 0.851063829787234,
+      "support": 27
+    }
+  },
+  "confusion_matrix": [
+    [
+      244,
+      49,
+      33,
+      2,
+      0
+    ],
+    [
+      66,
+      55,
+      30,
+      2,
+      0
+    ],
+    [
+      30,
+      43,
+      133,
+      6,
+      0
+    ],
+    [
+      3,
+      6,
+      26,
+      71,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      7,
+      20
+    ]
+  ],
+  "num_samples": 826,
+  "run_tag": "efficientnet_b0_base_s42",
+  "source": "best.pt",
+  "best_epoch_0idx": 11,
+  "best_epoch_1idx": 12,
+  "best_macro_f1_at_checkpoint": 0.6565351339872035,
+  "config": {
+    "variant": "base",
+    "model": {
+      "name": "efficientnet_b0",
+      "pretrained": true,
+      "num_classes": 5
+    },
+    "training": {
+      "seed": 42,
+      "epochs": 30,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.01,
+      "optimizer": "adamw",
+      "scheduler": "cosine",
+      "early_stopping_patience": 7,
+      "early_stopping_metric": "val_macro_f1",
+      "amp": true,
+      "freeze_epochs": 3
+    },
+    "data": {
+      "image_size": 224,
+      "num_workers": 2,
+      "train_dir": "data/raw/train",
+      "val_dir": "data/raw/val",
+      "test_dir": "data/raw/test"
+    },
+    "preprocessing": {
+      "use_clahe": false,
+      "clahe_clip_limit": 2.0,
+      "clahe_tile_grid_size": 8
+    },
+    "loss": {
+      "name": "cross_entropy"
+    },
+    "sampler": {
+      "name": "none"
+    },
+    "augmentation": {
+      "rotation_limit": 10,
+      "scale_limit": 0.1,
+      "translate_limit": 0.1,
+      "brightness_limit": 0.2,
+      "contrast_limit": 0.2,
+      "horizontal_flip": true,
+      "vertical_flip": false
+    },
+    "run_tag": "efficientnet_b0_base_s42"
+  },
+  "timestamp": "2026-11-05T20:58:09.218004"
+}

@@ -1,4 +1,4 @@
-# Experiment Log
+﻿# Experiment Log
 
 One row per completed run. Numbers come from saved `metrics.json` files only — never fabricated.
 
@@ -78,14 +78,27 @@ ensemble_val.py, aggregate_results.py phase4 table, 2 CORN configs.
 CORN ordinal loss (Shi et al., 2021) on DenseNet-121, seeds 42+43.
 Best epoch: s42=17, s43=20.
 
-| Run | F1 | QWK | MAE | vs base | Adopted? |
-|-----|----|-----|-----|---------|---------|
-| densenet121_corn_s42 | 0.7066 | 0.8032 | 0.3983 | +0.0117 ↑ | — |
-| densenet121_corn_s43 | 0.6936 | 0.8064 | 0.4068 | −0.0008 ↓ | — |
-| **mean** | **0.7001** | **0.8048** | **0.4025** | +0.0054 | ❌ NOT ADOPTED |
+> **Decoding correction:** corn_predict originally used plain sigmoid (wrong); fixed to
+> use 	orch.cumprod(torch.sigmoid(logits), dim=1) per Shi et al. 2021 (cumulative product).
+> Numbers below are from the corrected evaluation.
 
-Rule failed: mean (0.7001) < threshold (0.7047) AND s43 marginally worse.
-Notable: CORN shows best QWK of any variant (0.803–0.806 vs base 0.799–0.804),
-suggesting ordinal structure helps calibration. Recommended for mention in report.
+| Run | F1 | QWK | MAE | vs base F1 | Adopted? |
+|-----|----|-----|-----|------------|----------|
+| densenet121_corn_s42 | 0.7005 | 0.8123 | 0.3959 | +0.0056 | — |
+| densenet121_corn_s43 | 0.7019 | 0.8090 | 0.3983 | +0.0075 | — |
+| **mean** | **0.7012** | **0.8107** | **0.3971** | +0.0065 | ❌ NOT ADOPTED |
+
+Rule failed: mean F1 (0.7012) < threshold (0.7047). Both seeds are above their individual
+base seeds, but the mean falls 0.35 pp short of the bar.
+CORN missed the adoption threshold narrowly.
+
+**QWK context:** Actual QWK ranking across all Phase 4 variants (mean over seeds):
+wce 0.8188 > ensemble 0.8109 > focal 0.8081 > corn 0.8107 > wsampler 0.8040 > base 0.7992.
+CORN does not have the best QWK; wce does. QWK measures ordinal agreement, not calibration —
+the two concepts are distinct.
+
+**Seed-variance note:** Seed-to-seed variation reached ~3 pp (wce: s42=0.6867 vs s43=0.7175),
+which exceeds the gaps between the best and worst variants (~2 pp). With only 2 seeds, the
+variant ranking cannot be resolved with confidence; a 3-seed comparison would be needed.
 
 Commit at this checkpoint: to be added after final commit.

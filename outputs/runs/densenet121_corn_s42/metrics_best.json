@@ -1,0 +1,132 @@
+{
+  "accuracy": 0.6634382566585957,
+  "macro_f1": 0.7005273250902991,
+  "quadratic_weighted_kappa": 0.8123312613800464,
+  "mae_grades": 0.39588377723970947,
+  "within_one_grade_accuracy": 0.9418886198547215,
+  "per_class": {
+    "KL0": {
+      "precision": 0.7847682119205298,
+      "recall": 0.7225609756097561,
+      "f1": 0.7523809523809524,
+      "support": 328
+    },
+    "KL1": {
+      "precision": 0.37209302325581395,
+      "recall": 0.41830065359477125,
+      "f1": 0.39384615384615385,
+      "support": 153
+    },
+    "KL2": {
+      "precision": 0.6255506607929515,
+      "recall": 0.6698113207547169,
+      "f1": 0.6469248291571754,
+      "support": 212
+    },
+    "KL3": {
+      "precision": 0.81,
+      "recall": 0.7641509433962265,
+      "f1": 0.7864077669902912,
+      "support": 106
+    },
+    "KL4": {
+      "precision": 0.96,
+      "recall": 0.8888888888888888,
+      "f1": 0.9230769230769231,
+      "support": 27
+    }
+  },
+  "confusion_matrix": [
+    [
+      237,
+      60,
+      30,
+      1,
+      0
+    ],
+    [
+      53,
+      64,
+      33,
+      3,
+      0
+    ],
+    [
+      12,
+      46,
+      142,
+      12,
+      0
+    ],
+    [
+      0,
+      2,
+      22,
+      81,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      24
+    ]
+  ],
+  "num_samples": 826,
+  "run_tag": "densenet121_corn_s42",
+  "source": "best.pt",
+  "best_epoch_0idx": 16,
+  "best_epoch_1idx": 17,
+  "best_macro_f1_at_checkpoint": 0.7065985054311101,
+  "config": {
+    "variant": "corn",
+    "model": {
+      "name": "densenet121",
+      "pretrained": true,
+      "num_classes": 4
+    },
+    "training": {
+      "seed": 42,
+      "epochs": 30,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.01,
+      "optimizer": "adamw",
+      "scheduler": "cosine",
+      "early_stopping_patience": 7,
+      "early_stopping_metric": "val_macro_f1",
+      "amp": true,
+      "freeze_epochs": 3
+    },
+    "data": {
+      "image_size": 224,
+      "num_workers": 2,
+      "train_dir": "data/raw/train",
+      "val_dir": "data/raw/val",
+      "test_dir": "data/raw/test"
+    },
+    "preprocessing": {
+      "use_clahe": false,
+      "clahe_clip_limit": 2.0,
+      "clahe_tile_grid_size": 8
+    },
+    "loss": {
+      "name": "corn"
+    },
+    "sampler": {
+      "name": "none"
+    },
+    "augmentation": {
+      "rotation_limit": 10,
+      "scale_limit": 0.1,
+      "translate_limit": 0.1,
+      "brightness_limit": 0.2,
+      "contrast_limit": 0.2,
+      "horizontal_flip": true,
+      "vertical_flip": false
+    },
+    "run_tag": "densenet121_corn_s42"
+  },
+  "timestamp": "2026-11-06T17:11:33.901537"
+}

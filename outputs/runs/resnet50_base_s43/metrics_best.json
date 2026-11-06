@@ -1,0 +1,132 @@
+{
+  "accuracy": 0.6573849878934624,
+  "macro_f1": 0.6741862561229214,
+  "quadratic_weighted_kappa": 0.7913221893669664,
+  "mae_grades": 0.4261501210653753,
+  "within_one_grade_accuracy": 0.9188861985472155,
+  "per_class": {
+    "KL0": {
+      "precision": 0.7054054054054054,
+      "recall": 0.7957317073170732,
+      "f1": 0.7478510028653295,
+      "support": 328
+    },
+    "KL1": {
+      "precision": 0.37962962962962965,
+      "recall": 0.2679738562091503,
+      "f1": 0.31417624521072796,
+      "support": 153
+    },
+    "KL2": {
+      "precision": 0.6137339055793991,
+      "recall": 0.6745283018867925,
+      "f1": 0.6426966292134831,
+      "support": 212
+    },
+    "KL3": {
+      "precision": 0.8470588235294118,
+      "recall": 0.6792452830188679,
+      "f1": 0.7539267015706806,
+      "support": 106
+    },
+    "KL4": {
+      "precision": 0.8666666666666667,
+      "recall": 0.9629629629629629,
+      "f1": 0.9122807017543859,
+      "support": 27
+    }
+  },
+  "confusion_matrix": [
+    [
+      261,
+      39,
+      28,
+      0,
+      0
+    ],
+    [
+      74,
+      41,
+      36,
+      2,
+      0
+    ],
+    [
+      33,
+      26,
+      143,
+      10,
+      0
+    ],
+    [
+      2,
+      2,
+      26,
+      72,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      26
+    ]
+  ],
+  "num_samples": 826,
+  "run_tag": "resnet50_base_s43",
+  "source": "best.pt",
+  "best_epoch_0idx": 28,
+  "best_epoch_1idx": 29,
+  "best_macro_f1_at_checkpoint": 0.6741862561229214,
+  "config": {
+    "run_tag": "resnet50_base_s43",
+    "variant": "base",
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "num_classes": 5
+    },
+    "training": {
+      "seed": 43,
+      "epochs": 30,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.01,
+      "optimizer": "adamw",
+      "scheduler": "cosine",
+      "early_stopping_patience": 7,
+      "early_stopping_metric": "val_macro_f1",
+      "amp": true,
+      "freeze_epochs": 3
+    },
+    "data": {
+      "image_size": 224,
+      "num_workers": 2,
+      "train_dir": "data/raw/train",
+      "val_dir": "data/raw/val",
+      "test_dir": "data/raw/test"
+    },
+    "preprocessing": {
+      "use_clahe": false,
+      "clahe_clip_limit": 2.0,
+      "clahe_tile_grid_size": 8
+    },
+    "loss": {
+      "name": "cross_entropy"
+    },
+    "sampler": {
+      "name": "none"
+    },
+    "augmentation": {
+      "rotation_limit": 10,
+      "scale_limit": 0.1,
+      "translate_limit": 0.1,
+      "brightness_limit": 0.2,
+      "contrast_limit": 0.2,
+      "horizontal_flip": true,
+      "vertical_flip": false
+    }
+  },
+  "timestamp": "2026-11-05T18:50:48.024456"
+}

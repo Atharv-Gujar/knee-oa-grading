@@ -97,14 +97,23 @@ class CORNLoss(nn.Module):
 def corn_predict(logits: torch.Tensor) -> torch.Tensor:
     """Convert CORN logits to ordinal grade predictions.
 
+    CORN prediction uses the conditional probability chain rule (Shi et al., 2021):
+        P(y > r) = P(y > 0) * P(y > 1 | y >= 1) * ... * P(y > r | y >= r)
+                 = σ(logit_0) * σ(logit_1) * ... * σ(logit_r)
+
+    This cumulative product is computed via torch.cumprod. Each factor is the
+    conditional probability estimated by the r-th binary classifier during training.
+
     Args:
-        logits: Shape (B, K-1) — raw scores from the model head.
+        logits: Shape (B, K-1) — raw rank-boundary scores from the model head.
 
     Returns:
-        Shape (B,) — predicted grade in {0, ..., K-1}.
+        Shape (B,) — predicted grade in {0, ..., K-1}:
+            grade = number of thresholds r where P(y > r) > 0.5
     """
-    probs = torch.sigmoid(logits)          # (B, K-1)
-    return (probs > 0.5).sum(dim=1).long()  # grade = count of exceeded thresholds
+    probs = torch.sigmoid(logits)              # (B, K-1) conditional probs
+    cum_probs = torch.cumprod(probs, dim=1)    # (B, K-1) P(y > r) via chain rule
+    return (cum_probs > 0.5).sum(dim=1).long() # grade = count of exceeded thresholds
 
 
 def create_loss(cfg: dict, class_weights: torch.Tensor | None = None) -> nn.Module:

@@ -47,3 +47,6 @@ outputs/runs/*_smoke/
 
 # Keep run evidence in Git (checkpoints stay ignored)
 !outputs/runs/*/metrics.json
+!outputs/runs/*/metrics_best.json
+!outputs/results/*.json
+!outputs/results/*.md
