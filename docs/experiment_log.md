@@ -101,4 +101,4 @@ the two concepts are distinct.
 which exceeds the gaps between the best and worst variants (~2 pp). With only 2 seeds, the
 variant ranking cannot be resolved with confidence; a 3-seed comparison would be needed.
 
-Commit at this checkpoint: to be added after final commit.
+Commit at this checkpoint: **e14ebeb** (fix+phase5prep)
