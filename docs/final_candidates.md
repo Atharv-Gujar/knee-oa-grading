@@ -12,12 +12,10 @@
 |---|-------|---------|-------|------------|-------|
 | 1 | densenet121 | base | 42, 43, 44 | `outputs/runs/densenet121_base_s4{2,3,4}/best.pt` | Phase 3 winner; plain CE |
 | 2 | densenet121 | ensemble | 42+43+44 | averaged softmax of #1 checkpoints | No training; val results in `outputs/results/ensemble_val.json` |
-| 3 | densenet121 | corn | 42, 43 | `outputs/runs/densenet121_corn_s4{2,3}/best.pt` | Only if CORN adoption rule passes on val |
 
-> **CORN adoption rule (fixed):** mean val macro-F1 (s42+s43) ≥ densenet121 base mean (s42+s43) + 1 pp  
-> **AND** not worse in either seed individually.  
-> Base mean (s42+s43): 0.6947. Threshold: **0.7047**.  
-> If CORN fails: candidate #3 is dropped from the list.
+> **CORN verdict (2026-11-06):** NOT adopted. Mean val macro-F1 (s42+s43) = 0.7001 < threshold 0.7047,  
+> and s43 was marginally worse (−0.0008 pp). Candidate #3 dropped.  
+> Per-seed: s42=0.7066 (+1.2 pp ✅), s43=0.6936 (−0.08 pp ❌). Rule requires both conditions.
 
 ---
 
@@ -70,3 +68,4 @@
 
 > **Reminder:** This is a research prototype. Results on this cohort do not constitute
 > clinical validation. See `docs/limitations.md`.
+

@@ -70,3 +70,22 @@ Base mean (s42+s43): **0.6947**. Threshold: **0.7047**.
 Continuing with: (a) ensemble of base s42+s43+s44, (b) CORN ordinal loss s42+s43.
 Code changes in this commit: CORN loss (losses.py), ordinal mode in evaluate.py/train.py/eval_best.py,
 ensemble_val.py, aggregate_results.py phase4 table, 2 CORN configs.
+| 2026-11-06 11:37 | densenet121_corn_s42 | densenet121_corn_s42.yaml | 7740ddc | completed |
+| 2026-11-06 11:53 | densenet121_corn_s43 | densenet121_corn_s43.yaml | 7740ddc | completed |
+
+## CORN verdict (2026-11-06)
+
+CORN ordinal loss (Shi et al., 2021) on DenseNet-121, seeds 42+43.
+Best epoch: s42=17, s43=20.
+
+| Run | F1 | QWK | MAE | vs base | Adopted? |
+|-----|----|-----|-----|---------|---------|
+| densenet121_corn_s42 | 0.7066 | 0.8032 | 0.3983 | +0.0117 ↑ | — |
+| densenet121_corn_s43 | 0.6936 | 0.8064 | 0.4068 | −0.0008 ↓ | — |
+| **mean** | **0.7001** | **0.8048** | **0.4025** | +0.0054 | ❌ NOT ADOPTED |
+
+Rule failed: mean (0.7001) < threshold (0.7047) AND s43 marginally worse.
+Notable: CORN shows best QWK of any variant (0.803–0.806 vs base 0.799–0.804),
+suggesting ordinal structure helps calibration. Recommended for mention in report.
+
+Commit at this checkpoint: to be added after final commit.

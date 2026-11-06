@@ -2,6 +2,8 @@ run_tag,model,variant,seed,clahe,loss,best_epoch,git_commit,num_samples,val_accu
 densenet121_base_s42,densenet121,base,42,False,cross_entropy,14,n/a,826,0.6586,0.6949,0.7989,0.4104,0.9334,0.7378,0.3734,0.3856,0.6792,0.7075,0.8889
 densenet121_base_s43,densenet121,base,43,False,cross_entropy,12,n/a,826,0.6683,0.6944,0.8039,0.4031,0.931,0.7287,0.4088,0.4248,0.6745,0.7642,0.8889
 densenet121_base_s44,densenet121,base,44,False,cross_entropy,19,n/a,826,0.655,0.6908,0.7948,0.4177,0.931,0.7348,0.3636,0.366,0.6698,0.7358,0.8889
+densenet121_corn_s42,densenet121,corn,42,False,corn,17,n/a,826,0.6719,0.7066,0.8032,0.3983,0.9322,0.7134,0.414,0.4248,0.7123,0.7642,0.8889
+densenet121_corn_s43,densenet121,corn,43,False,corn,20,n/a,826,0.6622,0.6936,0.8064,0.4068,0.9334,0.811,0.3706,0.3464,0.5849,0.7453,0.9259
 densenet121_focal_s42,densenet121,focal,42,False,focal,19,n/a,826,0.6247,0.6866,0.8081,0.4177,0.9613,0.5823,0.3378,0.6601,0.5425,0.7925,0.9259
 densenet121_focal_s43,densenet121,focal,43,False,focal,22,n/a,826,0.6138,0.6771,0.808,0.4201,0.9685,0.497,0.3323,0.6863,0.6415,0.7358,0.9259
 densenet121_wce_s42,densenet121,wce,42,False,weighted_cross_entropy,20,n/a,826,0.6598,0.6867,0.8169,0.3983,0.9443,0.7317,0.3626,0.4052,0.6557,0.7264,1.0
