@@ -1,0 +1,108 @@
+============================================================
+TRAINING: resnet50  [run_tag=resnet50_base_s43]
+Run dir: C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\resnet50_base_s43
+============================================================
+  Device:  cuda
+  Python:  3.13.14
+  PyTorch: 2.11.0+cu128
+  [W&B] WANDB_MODE=disabled — logging disabled
+
+Loading data...
+  Train:   5778 images
+  Val:     826 images
+  Sampler: none
+  Loss:    cross_entropy
+  Class counts (train): {0: 2286, 1: 1046, 2: 1516, 3: 757, 4: 173}
+
+Creating model...
+  Model:      resnet50
+  Parameters: 23,518,277 total, 23,518,277 trainable
+  AMP: enabled
+
+  Stage 1: Backbone frozen (10,245 trainable params)
+
+Starting training for 30 epoch(s)...
+
+  Epoch 1/30 | Train Loss: 1.4542 | Val Acc: 0.3971 | Val F1: 0.1137 | LR: 9.97e-05 | Time: 49.2s
+    >> New best macro-F1: 0.1137 (saved best.pt)
+  Epoch 2/30 | Train Loss: 1.4024 | Val Acc: 0.3971 | Val F1: 0.1137 | LR: 9.89e-05 | Time: 36.0s
+  Epoch 3/30 | Train Loss: 1.3980 | Val Acc: 0.3971 | Val F1: 0.1137 | LR: 9.76e-05 | Time: 36.7s
+  --- Unfreezing backbone (23,518,277 trainable params) ---
+  Epoch 4/30 | Train Loss: 1.3646 | Val Acc: 0.4383 | Val F1: 0.1796 | LR: 9.97e-05 | Time: 55.8s
+    >> New best macro-F1: 0.1796 (saved best.pt)
+  Epoch 5/30 | Train Loss: 1.2452 | Val Acc: 0.4964 | Val F1: 0.2413 | LR: 9.87e-05 | Time: 55.5s
+    >> New best macro-F1: 0.2413 (saved best.pt)
+  Epoch 6/30 | Train Loss: 1.1161 | Val Acc: 0.5375 | Val F1: 0.3205 | LR: 9.70e-05 | Time: 55.4s
+    >> New best macro-F1: 0.3205 (saved best.pt)
+  Epoch 7/30 | Train Loss: 1.0363 | Val Acc: 0.5920 | Val F1: 0.3959 | LR: 9.47e-05 | Time: 55.3s
+    >> New best macro-F1: 0.3959 (saved best.pt)
+  Epoch 8/30 | Train Loss: 0.9434 | Val Acc: 0.6053 | Val F1: 0.3989 | LR: 9.19e-05 | Time: 55.3s
+    >> New best macro-F1: 0.3989 (saved best.pt)
+  Epoch 9/30 | Train Loss: 0.8777 | Val Acc: 0.6211 | Val F1: 0.5155 | LR: 8.84e-05 | Time: 55.3s
+    >> New best macro-F1: 0.5155 (saved best.pt)
+  Epoch 10/30 | Train Loss: 0.8266 | Val Acc: 0.6356 | Val F1: 0.6050 | LR: 8.45e-05 | Time: 55.4s
+    >> New best macro-F1: 0.6050 (saved best.pt)
+  Epoch 11/30 | Train Loss: 0.7965 | Val Acc: 0.6489 | Val F1: 0.6122 | LR: 8.01e-05 | Time: 55.0s
+    >> New best macro-F1: 0.6122 (saved best.pt)
+  Epoch 12/30 | Train Loss: 0.7803 | Val Acc: 0.6356 | Val F1: 0.6149 | LR: 7.52e-05 | Time: 55.2s
+    >> New best macro-F1: 0.6149 (saved best.pt)
+  Epoch 13/30 | Train Loss: 0.7591 | Val Acc: 0.6380 | Val F1: 0.6408 | LR: 7.01e-05 | Time: 55.4s
+    >> New best macro-F1: 0.6408 (saved best.pt)
+  Epoch 14/30 | Train Loss: 0.7357 | Val Acc: 0.6489 | Val F1: 0.6356 | LR: 6.47e-05 | Time: 55.3s
+  Epoch 15/30 | Train Loss: 0.7098 | Val Acc: 0.6525 | Val F1: 0.6361 | LR: 5.91e-05 | Time: 56.2s
+  Epoch 16/30 | Train Loss: 0.6947 | Val Acc: 0.6465 | Val F1: 0.6333 | LR: 5.34e-05 | Time: 59.1s
+  Epoch 17/30 | Train Loss: 0.6847 | Val Acc: 0.6501 | Val F1: 0.6491 | LR: 4.76e-05 | Time: 64.5s
+    >> New best macro-F1: 0.6491 (saved best.pt)
+  Epoch 18/30 | Train Loss: 0.6854 | Val Acc: 0.6453 | Val F1: 0.6511 | LR: 4.19e-05 | Time: 54.7s
+    >> New best macro-F1: 0.6511 (saved best.pt)
+  Epoch 19/30 | Train Loss: 0.6523 | Val Acc: 0.6598 | Val F1: 0.6706 | LR: 3.63e-05 | Time: 54.9s
+    >> New best macro-F1: 0.6706 (saved best.pt)
+  Epoch 20/30 | Train Loss: 0.6511 | Val Acc: 0.6562 | Val F1: 0.6625 | LR: 3.09e-05 | Time: 54.9s
+  Epoch 21/30 | Train Loss: 0.6443 | Val Acc: 0.6598 | Val F1: 0.6697 | LR: 2.58e-05 | Time: 54.8s
+  Epoch 22/30 | Train Loss: 0.6465 | Val Acc: 0.6525 | Val F1: 0.6701 | LR: 2.09e-05 | Time: 55.2s
+  Epoch 23/30 | Train Loss: 0.6344 | Val Acc: 0.6598 | Val F1: 0.6726 | LR: 1.65e-05 | Time: 55.1s
+    >> New best macro-F1: 0.6726 (saved best.pt)
+  Epoch 24/30 | Train Loss: 0.6274 | Val Acc: 0.6562 | Val F1: 0.6697 | LR: 1.26e-05 | Time: 55.2s
+  Epoch 25/30 | Train Loss: 0.6234 | Val Acc: 0.6562 | Val F1: 0.6723 | LR: 9.14e-06 | Time: 55.2s
+  Epoch 26/30 | Train Loss: 0.6117 | Val Acc: 0.6550 | Val F1: 0.6665 | LR: 6.27e-06 | Time: 54.8s
+  Epoch 27/30 | Train Loss: 0.6152 | Val Acc: 0.6550 | Val F1: 0.6732 | LR: 3.99e-06 | Time: 55.1s
+    >> New best macro-F1: 0.6732 (saved best.pt)
+  Epoch 28/30 | Train Loss: 0.6121 | Val Acc: 0.6525 | Val F1: 0.6692 | LR: 2.33e-06 | Time: 54.7s
+  Epoch 29/30 | Train Loss: 0.6078 | Val Acc: 0.6574 | Val F1: 0.6742 | LR: 1.33e-06 | Time: 55.0s
+    >> New best macro-F1: 0.6742 (saved best.pt)
+  Epoch 30/30 | Train Loss: 0.6050 | Val Acc: 0.6562 | Val F1: 0.6694 | LR: 1.00e-06 | Time: 55.1s
+
+============================================================
+Training complete. Final validation evaluation:
+
+==================================================
+Validation Results
+==================================================
+  Accuracy:            0.6562
+  Macro-F1:            0.6694
+  Quadratic W. Kappa:  0.7869
+  MAE (grades):        0.4310
+  +-1 Grade Accuracy:  0.9153
+
+  Per-class metrics:
+  Grade    Prec   Recall     F1  Support
+  ----------------------------------
+  KL0     0.702    0.790  0.743      328
+  KL1     0.381    0.261  0.310      153
+  KL2     0.618    0.679  0.647      212
+  KL3     0.815    0.708  0.758      106
+  KL4     0.889    0.889  0.889       27
+
+  Confusion Matrix:
+           KL0   KL1   KL2   KL3   KL4
+  KL0      259    41    28     0     0
+  KL1       73    40    37     3     0
+  KL2       35    22   144    11     0
+  KL3        2     2    24    75     3
+  KL4        0     0     0     3    24
+
+  Results saved to C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\resnet50_base_s43\metrics.json
+
+Run dir:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\resnet50_base_s43
+Metrics:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\resnet50_base_s43\metrics.json
+============================================================

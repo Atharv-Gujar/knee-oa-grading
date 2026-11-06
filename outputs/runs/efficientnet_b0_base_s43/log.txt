@@ -1,0 +1,95 @@
+============================================================
+TRAINING: efficientnet_b0  [run_tag=efficientnet_b0_base_s43]
+Run dir: C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\efficientnet_b0_base_s43
+============================================================
+  Device:  cuda
+  Python:  3.13.14
+  PyTorch: 2.11.0+cu128
+  [W&B] WANDB_MODE=disabled — logging disabled
+
+Loading data...
+  Train:   5778 images
+  Val:     826 images
+  Sampler: none
+  Loss:    cross_entropy
+  Class counts (train): {0: 2286, 1: 1046, 2: 1516, 3: 757, 4: 173}
+
+Creating model...
+  Model:      efficientnet_b0
+  Parameters: 4,013,953 total, 4,013,953 trainable
+  AMP: enabled
+
+  Stage 1: Backbone frozen (416,005 trainable params)
+
+Starting training for 30 epoch(s)...
+
+  Epoch 1/30 | Train Loss: 2.5440 | Val Acc: 0.3705 | Val F1: 0.3010 | LR: 9.97e-05 | Time: 55.8s
+    >> New best macro-F1: 0.3010 (saved best.pt)
+  Epoch 2/30 | Train Loss: 1.9475 | Val Acc: 0.3971 | Val F1: 0.3085 | LR: 9.89e-05 | Time: 7.1s
+    >> New best macro-F1: 0.3085 (saved best.pt)
+  Epoch 3/30 | Train Loss: 1.7734 | Val Acc: 0.4128 | Val F1: 0.3280 | LR: 9.76e-05 | Time: 7.0s
+    >> New best macro-F1: 0.3280 (saved best.pt)
+  --- Unfreezing backbone (4,013,953 trainable params) ---
+  Epoch 4/30 | Train Loss: 1.5780 | Val Acc: 0.4697 | Val F1: 0.4362 | LR: 9.97e-05 | Time: 25.5s
+    >> New best macro-F1: 0.4362 (saved best.pt)
+  Epoch 5/30 | Train Loss: 1.2629 | Val Acc: 0.5169 | Val F1: 0.4988 | LR: 9.87e-05 | Time: 18.2s
+    >> New best macro-F1: 0.4988 (saved best.pt)
+  Epoch 6/30 | Train Loss: 1.0632 | Val Acc: 0.5666 | Val F1: 0.5344 | LR: 9.70e-05 | Time: 18.2s
+    >> New best macro-F1: 0.5344 (saved best.pt)
+  Epoch 7/30 | Train Loss: 0.9363 | Val Acc: 0.5678 | Val F1: 0.5554 | LR: 9.47e-05 | Time: 18.2s
+    >> New best macro-F1: 0.5554 (saved best.pt)
+  Epoch 8/30 | Train Loss: 0.8364 | Val Acc: 0.5811 | Val F1: 0.5620 | LR: 9.19e-05 | Time: 18.2s
+    >> New best macro-F1: 0.5620 (saved best.pt)
+  Epoch 9/30 | Train Loss: 0.7941 | Val Acc: 0.5981 | Val F1: 0.5755 | LR: 8.84e-05 | Time: 18.2s
+    >> New best macro-F1: 0.5755 (saved best.pt)
+  Epoch 10/30 | Train Loss: 0.7331 | Val Acc: 0.6065 | Val F1: 0.6113 | LR: 8.45e-05 | Time: 18.3s
+    >> New best macro-F1: 0.6113 (saved best.pt)
+  Epoch 11/30 | Train Loss: 0.6611 | Val Acc: 0.5932 | Val F1: 0.5920 | LR: 8.01e-05 | Time: 18.3s
+  Epoch 12/30 | Train Loss: 0.6294 | Val Acc: 0.6150 | Val F1: 0.5950 | LR: 7.52e-05 | Time: 18.3s
+  Epoch 13/30 | Train Loss: 0.5831 | Val Acc: 0.5884 | Val F1: 0.5861 | LR: 7.01e-05 | Time: 18.3s
+  Epoch 14/30 | Train Loss: 0.5584 | Val Acc: 0.6065 | Val F1: 0.5924 | LR: 6.47e-05 | Time: 18.3s
+  Epoch 15/30 | Train Loss: 0.5035 | Val Acc: 0.6053 | Val F1: 0.6211 | LR: 5.91e-05 | Time: 18.3s
+    >> New best macro-F1: 0.6211 (saved best.pt)
+  Epoch 16/30 | Train Loss: 0.4813 | Val Acc: 0.5908 | Val F1: 0.5958 | LR: 5.34e-05 | Time: 18.3s
+  Epoch 17/30 | Train Loss: 0.4546 | Val Acc: 0.5872 | Val F1: 0.5969 | LR: 4.76e-05 | Time: 18.3s
+  Epoch 18/30 | Train Loss: 0.4195 | Val Acc: 0.6029 | Val F1: 0.6043 | LR: 4.19e-05 | Time: 18.3s
+  Epoch 19/30 | Train Loss: 0.3957 | Val Acc: 0.5993 | Val F1: 0.6064 | LR: 3.63e-05 | Time: 18.3s
+  Epoch 20/30 | Train Loss: 0.3586 | Val Acc: 0.5981 | Val F1: 0.6062 | LR: 3.09e-05 | Time: 18.3s
+  Epoch 21/30 | Train Loss: 0.3587 | Val Acc: 0.6029 | Val F1: 0.6112 | LR: 2.58e-05 | Time: 18.3s
+  Epoch 22/30 | Train Loss: 0.3280 | Val Acc: 0.5944 | Val F1: 0.6107 | LR: 2.09e-05 | Time: 18.3s
+    >> Early stopping after 7 epochs without improvement
+
+============================================================
+Training complete. Final validation evaluation:
+
+==================================================
+Validation Results
+==================================================
+  Accuracy:            0.5944
+  Macro-F1:            0.6107
+  Quadratic W. Kappa:  0.7301
+  MAE (grades):        0.5194
+  +-1 Grade Accuracy:  0.8910
+
+  Per-class metrics:
+  Grade    Prec   Recall     F1  Support
+  ----------------------------------
+  KL0     0.663    0.713  0.687      328
+  KL1     0.321    0.294  0.307      153
+  KL2     0.577    0.599  0.588      212
+  KL3     0.733    0.594  0.656      106
+  KL4     0.815    0.815  0.815       27
+
+  Confusion Matrix:
+           KL0   KL1   KL2   KL3   KL4
+  KL0      234    58    33     3     0
+  KL1       75    45    30     3     0
+  KL2       43    30   127    12     0
+  KL3        1     7    30    63     5
+  KL4        0     0     0     5    22
+
+  Results saved to C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\efficientnet_b0_base_s43\metrics.json
+
+Run dir:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\efficientnet_b0_base_s43
+Metrics:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\efficientnet_b0_base_s43\metrics.json
+============================================================

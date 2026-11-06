@@ -1,0 +1,145 @@
+{
+  "accuracy": 0.6585956416464891,
+  "macro_f1": 0.6673721611534387,
+  "quadratic_weighted_kappa": 0.7954701870737659,
+  "mae_grades": 0.4152542372881356,
+  "within_one_grade_accuracy": 0.927360774818402,
+  "per_class": {
+    "KL0": {
+      "precision": 0.7350427350427351,
+      "recall": 0.7865853658536586,
+      "f1": 0.759941089837997,
+      "support": 328
+    },
+    "KL1": {
+      "precision": 0.3870967741935484,
+      "recall": 0.3137254901960784,
+      "f1": 0.34657039711191334,
+      "support": 153
+    },
+    "KL2": {
+      "precision": 0.6058091286307054,
+      "recall": 0.6886792452830188,
+      "f1": 0.6445916114790287,
+      "support": 212
+    },
+    "KL3": {
+      "precision": 0.8,
+      "recall": 0.6792452830188679,
+      "f1": 0.7346938775510204,
+      "support": 106
+    },
+    "KL4": {
+      "precision": 1.0,
+      "recall": 0.7407407407407407,
+      "f1": 0.851063829787234,
+      "support": 27
+    }
+  },
+  "confusion_matrix": [
+    [
+      258,
+      41,
+      29,
+      0,
+      0
+    ],
+    [
+      67,
+      48,
+      36,
+      2,
+      0
+    ],
+    [
+      25,
+      32,
+      146,
+      9,
+      0
+    ],
+    [
+      1,
+      3,
+      30,
+      72,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      7,
+      20
+    ]
+  ],
+  "num_samples": 826,
+  "run_tag": "densenet121_base_s43",
+  "config": {
+    "variant": "base",
+    "model": {
+      "name": "densenet121",
+      "pretrained": true,
+      "num_classes": 5
+    },
+    "training": {
+      "seed": 43,
+      "epochs": 30,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.01,
+      "optimizer": "adamw",
+      "scheduler": "cosine",
+      "early_stopping_patience": 7,
+      "early_stopping_metric": "val_macro_f1",
+      "amp": true,
+      "freeze_epochs": 3
+    },
+    "data": {
+      "image_size": 224,
+      "num_workers": 2,
+      "train_dir": "data/raw/train",
+      "val_dir": "data/raw/val",
+      "test_dir": "data/raw/test"
+    },
+    "preprocessing": {
+      "use_clahe": false,
+      "clahe_clip_limit": 2.0,
+      "clahe_tile_grid_size": 8
+    },
+    "loss": {
+      "name": "cross_entropy"
+    },
+    "sampler": {
+      "name": "none"
+    },
+    "augmentation": {
+      "rotation_limit": 10,
+      "scale_limit": 0.1,
+      "translate_limit": 0.1,
+      "brightness_limit": 0.2,
+      "contrast_limit": 0.2,
+      "horizontal_flip": true,
+      "vertical_flip": false
+    },
+    "run_tag": "densenet121_base_s43"
+  },
+  "seed": 43,
+  "best_val_macro_f1": 0.69443070108884,
+  "epochs_trained": 19,
+  "device": "cuda",
+  "timestamp": "2026-11-05T19:49:56.870296",
+  "git_commit": "6ce570b",
+  "package_versions": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "timm": "1.0.30",
+    "albumentations": "2.0.8",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "PyYAML": "6.0.3",
+    "grad-cam": "1.5.7",
+    "opencv-python": "5.0.0"
+  }
+}

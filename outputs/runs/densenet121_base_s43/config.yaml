@@ -1,0 +1,45 @@
+# densenet121  |  CLAHE OFF  |  plain cross-entropy  |  seed 43
+# Baseline recipe: same lr/epochs/patience/augmentation for all models.
+# See docs/baseline_recipe.md for the shared recipe definition.
+# Run tag: densenet121_base_s43
+
+variant: base
+model:
+  name: densenet121
+  pretrained: true
+  num_classes: 5
+training:
+  seed: 43
+  epochs: 30
+  batch_size: 32
+  lr: 0.0001
+  weight_decay: 0.01
+  optimizer: adamw
+  scheduler: cosine
+  early_stopping_patience: 7
+  early_stopping_metric: val_macro_f1
+  amp: true
+  freeze_epochs: 3
+data:
+  image_size: 224
+  num_workers: 2
+  train_dir: data/raw/train
+  val_dir: data/raw/val
+  test_dir: data/raw/test
+preprocessing:
+  use_clahe: false
+  clahe_clip_limit: 2.0
+  clahe_tile_grid_size: 8
+loss:
+  name: cross_entropy
+sampler:
+  name: none
+augmentation:
+  rotation_limit: 10
+  scale_limit: 0.1
+  translate_limit: 0.1
+  brightness_limit: 0.2
+  contrast_limit: 0.2
+  horizontal_flip: true
+  vertical_flip: false
+run_tag: densenet121_base_s43

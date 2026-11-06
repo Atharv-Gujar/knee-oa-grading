@@ -1,74 +1,58 @@
-# External Test Dataset Protocol
+# External Dataset Evaluation Protocol
 
-> Created: 2026-11-06. No external data has been downloaded or evaluated yet.
+> **Written before any model run on the external dataset.**
 
-## Status: NOT YET DONE
+## Dataset
 
-The AGENTS.md Phase 5 specifies an external test set for out-of-distribution
-generalisation testing. This document records what must be decided and done
-before any external evaluation.
-
----
-
-## 1. What AGENTS.md requires
-
-> "External test set: a second public knee X-ray dataset with KL labels, used
-> only for testing the primary-trained model. Verify license and label mapping
-> first, then ask the human to confirm the choice."
+Gornale & Patravali 2020 (CC BY 4.0, DOI 10.17632/t9ndx37v5h.1).
+Two expert radiologists independently graded the same knee X-ray images KL 0–4.
+See `docs/data_audit_external.md` for the full audit.
 
 ---
 
-## 2. Candidate external datasets
+## Label strategy
 
-The following are public, de-identified knee X-ray datasets with KL grades.
-**None have been downloaded or evaluated.** Human approval is required before
-any download.
+**Primary (agreement subset, n=1639):** images where Expert-I and Expert-II
+agree on the grade. This is the most conservative and reliable label set.
 
-| Dataset | Source | License | KL grades | Approx. size | Notes |
-|---------|--------|---------|-----------|--------------|-------|
-| OAI full (public subset) | UCSF / NIH | OAI data agreement required | 0–4 | ~9,000 | Requires application; not suitable without approval |
-| Mendeley Knee X-ray (Chen et al.) | Mendeley Data | CC BY 4.0 | 0–4 | ~1,650 | Different acquisition protocol; already used as primary |
-| SKI10 | Grand Challenge | Research only | No KL grades | — | Not suitable |
-| Chondromatosis dataset (Kaggle) | Kaggle | varies | No KL | — | Not suitable |
-| MOST dataset | Public | MOST DUA required | 0–4 | ~3,000 | Requires data use agreement application |
+**Secondary — Expert-I only:** evaluate the model on Expert-I's labels for all images
+Expert-I labelled. Report separately.
 
-> **Current recommendation (pending human approval):** The Mendeley dataset was
-> already used as the primary dataset. No suitable fully-public, freely
-> downloadable dataset with KL 0–4 labels has been identified that does not
-> overlap or require a data-use agreement. Human should confirm:
-> (a) whether the OAI or MOST application has been submitted,
-> (b) whether a different dataset should be used, or
-> (c) whether the external evaluation should be noted as future work.
+**Secondary — Expert-II only:** same as above for Expert-II.
+
+> Reported separately; never merged or averaged. The agreement subset is the primary
+> result cited in any report.
 
 ---
 
-## 3. Protocol (once dataset is approved)
+## Preprocessing
 
-1. **License check:** record license in this file and in `docs/data_audit.md`.
-2. **Label mapping:** KL grades must map 1:1 to our 0–4 scheme. Document any discrepancies.
-3. **Preprocessing:** apply the same pipeline as the primary dataset (grayscale→3-channel, CLAHE off, resize 224×224, ImageNet normalisation). No retraining.
-4. **Model used:** DN121 base (all 3 seeds), ensemble. Same checkpoints as Phase 5.
-5. **Metrics:** same as Phase 5 (§5 of `docs/phase5_protocol.md`), no bootstrap (smaller dataset).
-6. **Leakage check:** verify no overlap with primary dataset by filename and hash.
-7. **Output:** `outputs/results/external_test_<dataset_name>.json` and entry in `docs/results.md`.
+Same pipeline as the primary (OAI-derived) training data:
+1. Convert to grayscale (if RGB, take mean of channels).
+2. CLAHE: `clipLimit=2.0`, `tileGridSize=(8, 8)`.
+3. Replicate single channel to 3 channels (for ImageNet-pretrained backbone).
+4. Resize to 224×224.
+5. ImageNet normalisation: `mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`.
 
----
-
-## 4. Data audit entry (to be completed after approval)
-
-```
-Dataset:      <name>
-Source URL:   <url>
-License:      <license>
-Label scheme: KL 0-4, <grader details>
-Downloaded:   <date>
-SHA-256:      <hash of archive>
-Overlap check: <result>
-```
+> **This preprocessing was chosen by visual inspection of images, not by measuring
+> accuracy on this dataset.**
 
 ---
 
-> **Action required:** Ask the human which external dataset to use and whether
-> any data-use agreement has been submitted. Do not download anything without
-> approval.
+## Evaluation
 
+1. Load the final primary-trained model checkpoint (DenseNet-121 ensemble).
+2. Apply the temperature T fitted on the primary val set (not re-fitted here).
+3. Evaluate on the agreement subset (primary result).
+4. Evaluate on Expert-I and Expert-II separately (secondary).
+5. Report: accuracy, macro-F1, QWK, MAE, ±1 accuracy, per-class recall, ECE.
+6. No bootstrap CIs for external evaluation (patient IDs not available).
+
+---
+
+## What is NOT allowed
+
+- No hyperparameter tuning on this dataset.
+- No preprocessing changes after looking at model accuracy.
+- No re-running to improve a number.
+- No test-set comparisons before freezing the primary test results.

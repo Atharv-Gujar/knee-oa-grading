@@ -66,6 +66,69 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+# SHA-256 hashes recorded in docs/final_candidates.md (computed at freeze time).
+# evaluate_test.py verifies these before any evaluation.
+FROZEN_HASHES: dict[str, str] = {
+    "densenet121_base_s42":   "c8e18a23ac13fe08cc3d1197bc382f6d7581f65cb90305cd6af49a754b458eb4",
+    "densenet121_base_s43":   "e60db608bc47d10163ee52ba53aab26bd3c30b0d6d8623b7271413b53bf43b30",
+    "densenet121_base_s44":   "982c64441f9663338469b175870477ecd55cd17663d58a9d114b3023919571a6",
+    "resnet50_base_s42":      "4a0c22ba5e04825a49669d4c7c9abf6ef2452ec6acd6993760960deddaddd0ea",
+    "resnet50_base_s43":      "185413d1bb5912f065a0e9d89c3b16fcd139e01254ce33a834d2217b32ba39d1",
+    "resnet50_base_s44":      "d7961572921d6e5aa577f8f36d01f3ee9ffac5d8311eef241013dd87db59aa7e",
+    "efficientnet_b0_base_s42": "50260feee5c1b83389a9b22570d4fe8e5a71f23c76423bcbea5df3d7ab949021",
+    "efficientnet_b0_base_s43": "1b438ebb6259a2fd2e23f10bc530b309b5cef70476b538f7d61620edb71f72f6",
+    "efficientnet_b0_base_s44": "53b386f1d8d55dd14726cff832467a6412eb7d5fc16cd7a3a3adc46c6ce1d4a3",
+}
+
+
+def assert_working_tree_clean() -> None:
+    """Abort if the git working tree is dirty (modified, staged, or untracked non-output files)."""
+    import subprocess
+    result = subprocess.run(
+        ["git", "status", "--porcelain"],
+        capture_output=True, text=True,
+        cwd=str(PROJECT_ROOT),
+    )
+    dirty_lines = [
+        line for line in result.stdout.splitlines()
+        # Allow untracked files inside outputs/ (run artefacts) — they are gitignored anyway
+        if line.strip() and not line[3:].startswith("outputs/")
+    ]
+    if dirty_lines:
+        print("\n[ERROR] Git working tree is dirty. Commit or stash changes before evaluation.")
+        for line in dirty_lines[:20]:
+            print(f"  {line}")
+        sys.exit(1)
+
+
+def verify_checkpoint_hashes(tags: list[str]) -> None:
+    """Verify SHA-256 of each best.pt against the frozen hashes table."""
+    errors = []
+    for tag in tags:
+        if tag not in FROZEN_HASHES:
+            errors.append(f"  {tag}: no frozen hash recorded — add it to FROZEN_HASHES")
+            continue
+        best_pt = RUNS_DIR / tag / "best.pt"
+        if not best_pt.exists():
+            errors.append(f"  {tag}: best.pt not found at {best_pt}")
+            continue
+        actual = sha256_file(best_pt)
+        expected = FROZEN_HASHES[tag]
+        if actual != expected:
+            errors.append(
+                f"  {tag}: hash mismatch!\n"
+                f"    expected: {expected}\n"
+                f"    actual  : {actual}\n"
+                f"    Checkpoint may have been modified or replaced."
+            )
+    if errors:
+        print("\n[ERROR] Checkpoint hash verification failed:")
+        for e in errors:
+            print(e)
+        sys.exit(1)
+    print(f"  [OK] All {len(tags)} checkpoint SHA-256 hashes verified.")
+
+
 def infer_patient_id(filename: str) -> str:
     """Extract patient ID from filename like '9003658L.png' → '9003658'."""
     stem = Path(filename).stem          # e.g. '9003658L'
@@ -530,20 +593,29 @@ def main() -> None:
         print("\n" + "="*60)
         print("TEST SET EVALUATION — results will be saved and cannot be undone")
         print("="*60 + "\n")
+        # Safety guards: only needed for test set
+        print("Running pre-flight checks...")
+        assert_working_tree_clean()
 
     tags_to_run = []
     run_ensemble = False
 
-    if args.tag:
-        tags_to_run = [args.tag]
+    if args.tag:        tags_to_run = [args.tag]
     elif args.ensemble:
         run_ensemble = True
+        tags_to_run = ENSEMBLE_TAGS
     elif args.all_primary:
         tags_to_run = PRIMARY_TAGS + SECONDARY_TAGS
         run_ensemble = True
     else:
         parser.print_help()
         sys.exit(0)
+
+    # Verify checkpoint hashes for all tags (val dry-run too — catches silent corruption)
+    all_tags_to_check = list(dict.fromkeys(tags_to_run + (ENSEMBLE_TAGS if run_ensemble else [])))
+    if all_tags_to_check:
+        print("Verifying checkpoint SHA-256 hashes...")
+        verify_checkpoint_hashes(all_tags_to_check)
 
     all_results = []
     for tag in tags_to_run:

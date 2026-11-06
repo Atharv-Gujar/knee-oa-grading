@@ -1,0 +1,89 @@
+============================================================
+TRAINING: densenet121  [run_tag=densenet121_wsampler_s42]
+Run dir: C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\densenet121_wsampler_s42
+============================================================
+  Device:  cuda
+  Python:  3.13.14
+  PyTorch: 2.11.0+cu128
+  [W&B] WANDB_MODE=disabled — logging disabled
+
+Loading data...
+  Train:   5778 images
+  Val:     826 images
+  Sampler: weighted
+  Loss:    cross_entropy
+  Class counts (train): {0: 2286, 1: 1046, 2: 1516, 3: 757, 4: 173}
+
+Creating model...
+  Model:      densenet121
+  Parameters: 6,958,981 total, 6,958,981 trainable
+  AMP: enabled
+
+  Stage 1: Backbone frozen (5,125 trainable params)
+
+Starting training for 30 epoch(s)...
+
+  Epoch 1/30 | Train Loss: 1.5965 | Val Acc: 0.2918 | Val F1: 0.2491 | LR: 9.97e-05 | Time: 64.0s
+    >> New best macro-F1: 0.2491 (saved best.pt)
+  Epoch 2/30 | Train Loss: 1.5402 | Val Acc: 0.3087 | Val F1: 0.2733 | LR: 9.89e-05 | Time: 22.2s
+    >> New best macro-F1: 0.2733 (saved best.pt)
+  Epoch 3/30 | Train Loss: 1.4993 | Val Acc: 0.3414 | Val F1: 0.3161 | LR: 9.76e-05 | Time: 21.3s
+    >> New best macro-F1: 0.3161 (saved best.pt)
+  --- Unfreezing backbone (6,958,981 trainable params) ---
+  Epoch 4/30 | Train Loss: 1.0624 | Val Acc: 0.5182 | Val F1: 0.5899 | LR: 9.97e-05 | Time: 51.2s
+    >> New best macro-F1: 0.5899 (saved best.pt)
+  Epoch 5/30 | Train Loss: 0.7624 | Val Acc: 0.5630 | Val F1: 0.6425 | LR: 9.87e-05 | Time: 50.4s
+    >> New best macro-F1: 0.6425 (saved best.pt)
+  Epoch 6/30 | Train Loss: 0.6842 | Val Acc: 0.6065 | Val F1: 0.6619 | LR: 9.70e-05 | Time: 49.7s
+    >> New best macro-F1: 0.6619 (saved best.pt)
+  Epoch 7/30 | Train Loss: 0.6401 | Val Acc: 0.5872 | Val F1: 0.6552 | LR: 9.47e-05 | Time: 50.1s
+  Epoch 8/30 | Train Loss: 0.6016 | Val Acc: 0.6077 | Val F1: 0.6590 | LR: 9.19e-05 | Time: 47.1s
+  Epoch 9/30 | Train Loss: 0.5811 | Val Acc: 0.6259 | Val F1: 0.6522 | LR: 8.84e-05 | Time: 33.2s
+  Epoch 10/30 | Train Loss: 0.5563 | Val Acc: 0.6150 | Val F1: 0.6629 | LR: 8.45e-05 | Time: 33.3s
+    >> New best macro-F1: 0.6629 (saved best.pt)
+  Epoch 11/30 | Train Loss: 0.5091 | Val Acc: 0.6211 | Val F1: 0.6619 | LR: 8.01e-05 | Time: 33.3s
+  Epoch 12/30 | Train Loss: 0.4817 | Val Acc: 0.6211 | Val F1: 0.6734 | LR: 7.52e-05 | Time: 33.3s
+    >> New best macro-F1: 0.6734 (saved best.pt)
+  Epoch 13/30 | Train Loss: 0.4679 | Val Acc: 0.6477 | Val F1: 0.6705 | LR: 7.01e-05 | Time: 33.3s
+  Epoch 14/30 | Train Loss: 0.4346 | Val Acc: 0.6041 | Val F1: 0.6358 | LR: 6.47e-05 | Time: 33.3s
+  Epoch 15/30 | Train Loss: 0.4038 | Val Acc: 0.6053 | Val F1: 0.6564 | LR: 5.91e-05 | Time: 33.3s
+  Epoch 16/30 | Train Loss: 0.3811 | Val Acc: 0.6271 | Val F1: 0.6624 | LR: 5.34e-05 | Time: 33.3s
+  Epoch 17/30 | Train Loss: 0.3547 | Val Acc: 0.6465 | Val F1: 0.6699 | LR: 4.76e-05 | Time: 33.3s
+  Epoch 18/30 | Train Loss: 0.3481 | Val Acc: 0.6247 | Val F1: 0.6660 | LR: 4.19e-05 | Time: 33.3s
+  Epoch 19/30 | Train Loss: 0.3137 | Val Acc: 0.6320 | Val F1: 0.6670 | LR: 3.63e-05 | Time: 46.3s
+    >> Early stopping after 7 epochs without improvement
+
+============================================================
+Training complete. Final validation evaluation:
+
+==================================================
+Validation Results
+==================================================
+  Accuracy:            0.6320
+  Macro-F1:            0.6670
+  Quadratic W. Kappa:  0.8116
+  MAE (grades):        0.4189
+  +-1 Grade Accuracy:  0.9492
+
+  Per-class metrics:
+  Grade    Prec   Recall     F1  Support
+  ----------------------------------
+  KL0     0.758    0.689  0.722      328
+  KL1     0.328    0.431  0.373      153
+  KL2     0.644    0.613  0.628      212
+  KL3     0.798    0.708  0.750      106
+  KL4     0.806    0.926  0.862       27
+
+  Confusion Matrix:
+           KL0   KL1   KL2   KL3   KL4
+  KL0      226    85    17     0     0
+  KL1       52    66    34     1     0
+  KL2       20    46   130    16     0
+  KL3        0     4    21    75     6
+  KL4        0     0     0     2    25
+
+  Results saved to C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\densenet121_wsampler_s42\metrics.json
+
+Run dir:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\densenet121_wsampler_s42
+Metrics:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\densenet121_wsampler_s42\metrics.json
+============================================================
