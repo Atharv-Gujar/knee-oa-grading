@@ -39,6 +39,7 @@ def evaluate(
     dataloader: torch.utils.data.DataLoader,
     device: torch.device,
     amp_enabled: bool = False,
+    ordinal: bool = False,
 ) -> dict:
     """Run the model on a dataloader and compute all metrics.
 
@@ -47,6 +48,8 @@ def evaluate(
         dataloader: Validation or test DataLoader.
         device: torch device (cpu or cuda).
         amp_enabled: Whether to use automatic mixed precision.
+        ordinal: If True, use CORN threshold prediction (sigmoid > 0.5 sum)
+                 instead of argmax. Set this for models trained with CORN loss.
 
     Returns:
         Dict containing all computed metrics.
@@ -63,7 +66,12 @@ def evaluate(
         with torch.autocast(device_type=device.type, enabled=amp_enabled):
             logits = model(images)
 
-        preds = logits.argmax(dim=1).cpu()
+        if ordinal:
+            from src.losses import corn_predict
+            preds = corn_predict(logits.cpu())
+        else:
+            preds = logits.argmax(dim=1).cpu()
+
         all_preds.append(preds)
         all_labels.append(labels)
         all_logits.append(logits.cpu())

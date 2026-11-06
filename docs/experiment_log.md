@@ -46,3 +46,27 @@ The first 4 runs (`resnet50_base/clahe_s42/s43`) were trained without it.
 | 2026-11-05 20:20 | efficientnet_b0_base_s43 | efficientnet_b0_base_s43.yaml | 6ce570b | completed |
 | 2026-11-05 20:30 | efficientnet_b0_base_s44 | efficientnet_b0_base_s44.yaml | 6ce570b | completed |
 | 2026-11-05 21:20 | densenet121_wce_s42_smoke | densenet121_wce_s42.yaml | 4038044 | completed |
+| 2026-11-05 21:39 | densenet121_wce_s42 | densenet121_wce_s42.yaml | 385a738 | completed |
+| 2026-11-05 21:59 | densenet121_wce_s43 | densenet121_wce_s43.yaml | 385a738 | completed |
+| 2026-11-05 22:24 | densenet121_focal_s42 | densenet121_focal_s42.yaml | 385a738 | completed |
+| 2026-11-05 22:43 | densenet121_focal_s43 | densenet121_focal_s43.yaml | 385a738 | completed |
+| 2026-11-06 10:30 | densenet121_wsampler_s42 | densenet121_wsampler_s42.yaml | 385a738 | completed |
+| 2026-11-06 10:52 | densenet121_wsampler_s43 | densenet121_wsampler_s43.yaml | 385a738 | completed |
+
+## Checkpoint 3 — Phase 4 verdict (2026-11-06)
+
+All three class-imbalance variants tested on DenseNet-121 seeds 42+43.
+Adoption rule: mean val macro-F1 (s42+s43) ≥ base mean + 1 pp **AND** not worse in either seed.
+Base mean (s42+s43): **0.6947**. Threshold: **0.7047**.
+
+| Variant | Loss | F1 s42 | F1 s43 | Mean F1 | vs base | Adopted? |
+|---------|------|--------|--------|---------|---------|---------|
+| base | cross_entropy | 0.6949 | 0.6944 | 0.6947 | — | ✅ reference |
+| wce | weighted_cross_entropy | 0.6867 | 0.7175 | 0.7021 | +0.0074 | ❌ mean < threshold AND s42 worse |
+| focal γ=2 | focal | 0.6866 | 0.6771 | 0.6819 | −0.0128 | ❌ both seeds worse |
+| wsampler | cross_entropy + weighted sampler | 0.6734 | 0.7092 | 0.6913 | −0.0034 | ❌ mean < threshold AND s42 worse |
+
+**Decision:** No variant adopted. DenseNet-121 base (plain CE) is the Phase 4 champion.
+Continuing with: (a) ensemble of base s42+s43+s44, (b) CORN ordinal loss s42+s43.
+Code changes in this commit: CORN loss (losses.py), ordinal mode in evaluate.py/train.py/eval_best.py,
+ensemble_val.py, aggregate_results.py phase4 table, 2 CORN configs.

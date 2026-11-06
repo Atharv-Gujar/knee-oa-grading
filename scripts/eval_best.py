@@ -50,6 +50,7 @@ def eval_run(run_tag: str) -> None:
     cfg = yaml.safe_load(config_yaml.read_text())
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     amp_enabled = cfg.get("training", {}).get("amp", True) and device.type == "cuda"
+    ordinal_mode = cfg.get("loss", {}).get("name", "cross_entropy") == "corn"
 
     # Load checkpoint — get the best epoch number
     ckpt = torch.load(best_pt, map_location="cpu", weights_only=False)
@@ -68,7 +69,8 @@ def eval_run(run_tag: str) -> None:
     loaders = get_dataloaders(cfg)
     val_loader = loaders["val"]
 
-    results = evaluate(model, val_loader, device, amp_enabled=amp_enabled)
+    results = evaluate(model, val_loader, device, amp_enabled=amp_enabled,
+                       ordinal=ordinal_mode)
     print_results(results, f"Best-epoch val ({run_tag})")
 
     # Annotate with provenance
@@ -86,7 +88,9 @@ def eval_run(run_tag: str) -> None:
 
 def main() -> None:
     if len(sys.argv) > 1:
-        tags = sys.argv[1:]
+        # Accept either a run tag ("densenet121_wce_s42") or a full/relative
+        # path to the run dir ("outputs/runs/densenet121_wce_s42").
+        tags = [Path(a).name for a in sys.argv[1:]]
     else:
         tags = sorted(d.name for d in RUNS_DIR.iterdir()
                       if d.is_dir() and (d / "best.pt").exists()

@@ -355,10 +355,11 @@ def _main(args, cfg, train_cfg, smoke_test, run_tag, run_dir) -> None:
 
     sampler_name = cfg.get("sampler", {}).get("name", "none")
     loss_name = cfg.get("loss", {}).get("name", "cross_entropy")
+    ordinal_mode = loss_name == "corn"
     print(f"  Train:   {len(train_ds)} images")
     print(f"  Val:     {len(val_loader.dataset)} images")
     print(f"  Sampler: {sampler_name}")
-    print(f"  Loss:    {loss_name}")
+    print(f"  Loss:    {loss_name}{'  [ordinal/CORN mode]' if ordinal_mode else ''}")
     print(f"  Class counts (train): {train_ds.class_counts}")
 
     # --- Model ---
@@ -444,7 +445,8 @@ def _main(args, cfg, train_cfg, smoke_test, run_tag, run_dir) -> None:
             model, train_loader, criterion, optimizer, device,
             scaler, amp_enabled, smoke_test=smoke_test,
         )
-        val_result = evaluate(model, val_loader, device, amp_enabled=amp_enabled)
+        val_result = evaluate(model, val_loader, device, amp_enabled=amp_enabled,
+                              ordinal=ordinal_mode)
         scheduler.step()
 
         epoch_time = time.time() - epoch_start
@@ -495,7 +497,8 @@ def _main(args, cfg, train_cfg, smoke_test, run_tag, run_dir) -> None:
     # --- Final validation ---
     print("\n" + "=" * 60)
     print("Training complete. Final validation evaluation:")
-    final_results = evaluate(model, val_loader, device, amp_enabled=amp_enabled)
+    final_results = evaluate(model, val_loader, device, amp_enabled=amp_enabled,
+                             ordinal=ordinal_mode)
     print_results(final_results, "Validation")
 
     # --- Save metrics.json ---

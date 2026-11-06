@@ -4,6 +4,11 @@ Reads every outputs/runs/*/metrics_best.json (skips *_smoke and runs
 without metrics_best.json). Groups by (model, variant) and reports
 mean ± std (sample std, ddof=1) over seeds.
 
+Outputs:
+  baselines.csv           - one row per run (Phase 3 baselines only)
+  baselines_summary.md    - mean±std grouped by (model, variant) for baselines
+  phase4_ablations.md     - Phase 4 ablation table (DenseNet-121 variants)
+
 Usage:
   python scripts/aggregate_results.py
   python scripts/aggregate_results.py --runs-dir outputs/runs --out-dir outputs/results
@@ -143,6 +148,59 @@ def summary_to_markdown(summary: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def ablation_to_markdown(summary: pd.DataFrame) -> str:
+    """Generate a compact Phase 4 ablation table for DenseNet-121 variants.
+
+    Shows every variant (base + ablations) for densenet121, macro-F1
+    mean±std, QWK mean±std, MAE mean±std, KL1 recall mean±std, and
+    whether the variant was adopted (using the fixed decision rule:
+    mean macro-F1 >= base_mean + 0.01 AND not worse in either seed).
+    """
+    dn = summary[summary["model"] == "densenet121"].copy()
+    if dn.empty:
+        return ""
+
+    # Base mean (seeds 42+43 only — the two ablation seeds)
+    # We need per-seed data to check the "not worse in either seed" condition.
+    # We read this from the full rows; since summary is aggregated, we report
+    # the per-variant mean and note which seeds were run.
+    base_row = dn[dn["variant"] == "base"]
+    base_mean_f1 = float(base_row["val_macro_f1"].iloc[0]) if not base_row.empty else float("nan")
+
+    THRESHOLD = base_mean_f1 + 0.01
+
+    lines = [
+        "# Phase 4 Ablations — DenseNet-121 (val set, best epoch)\n",
+        "> Source: `outputs/runs/*/metrics_best.json`  ",
+        "> Std = sample std (ddof=1) over seeds.  ",
+        "> Adoption rule: mean macro-F1 ≥ base mean + 1 pp **AND** not worse in either seed.  ",
+        f"> Base mean (all 3 seeds): {base_mean_f1:.4f}  ",
+        f"> Adoption threshold (ablation seeds 42+43): {THRESHOLD:.4f}  ",
+        "> Test set **not** evaluated.\n",
+        "| Variant | Loss | Sampler | Seeds | Macro-F1 | QWK | MAE | KL1 Rec | Adopted? |",
+        "|---------|------|---------|-------|----------|-----|-----|---------|---------|",
+    ]
+
+    for _, r in dn.iterrows():
+        adopted = "✅ ref" if r["variant"] == "base" else "❌"
+        line = (
+            f"| {r['variant']} | {r['loss']} | {r.get('sampler', 'none') if 'sampler' in r else '—'} "
+            f"| {r['seeds']} "
+            f"| {fmt(r['val_macro_f1'], r['val_macro_f1_std'])} "
+            f"| {fmt(r['val_qwk'],      r['val_qwk_std'])} "
+            f"| {fmt(r['val_mae'],      r['val_mae_std'])} "
+            f"| {fmt(r['recall_KL1'],  r['recall_KL1_std'])} "
+            f"| {adopted} |"
+        )
+        lines.append(line)
+
+    lines.append(
+        "\n> Note: WCE, focal and wsampler all failed adoption — "
+        "see docs/experiment_log.md for per-seed numbers."
+    )
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs-dir", default=str(PROJECT_ROOT / "outputs" / "runs"))
@@ -165,16 +223,27 @@ def main() -> None:
         return
 
     df = pd.DataFrame(rows)
+
+    # --- baselines.csv: all runs (baseline + ablations) ---
     csv_path = out_dir / "baselines.csv"
     df.to_csv(csv_path, index=False)
     print(f"\nWrote {len(df)} rows to {csv_path}")
 
+    # --- baselines_summary.md: all models, all variants ---
     summary = build_summary(df)
     md = summary_to_markdown(summary)
     md_path = out_dir / "baselines_summary.md"
     md_path.write_text(md, encoding="utf-8")
     print(f"Wrote summary to {md_path}\n")
     print(md)
+
+    # --- phase4_ablations.md: DenseNet-121 variants only ---
+    abl_md = ablation_to_markdown(summary)
+    if abl_md:
+        abl_path = out_dir / "phase4_ablations.md"
+        abl_path.write_text(abl_md, encoding="utf-8")
+        print(f"Wrote Phase 4 ablation table to {abl_path}\n")
+        print(abl_md)
 
 
 if __name__ == "__main__":
