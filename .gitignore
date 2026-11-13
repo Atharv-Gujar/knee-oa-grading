@@ -52,3 +52,5 @@ outputs/runs/*_smoke/
 !outputs/runs/*/temperature.json
 !outputs/results/*.json
 !outputs/results/*.md
+
+!outputs/runs/*/metrics_test.json
