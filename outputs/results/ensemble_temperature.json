@@ -5,5 +5,8 @@
     "densenet121_base_s42",
     "densenet121_base_s43",
     "densenet121_base_s44"
-  ]
+  ],
+  "ece_before_temperature": 0.08851783096645993,
+  "ece_after_temperature": 0.030544666884597806,
+  "ece_in_sample_note": "ECE after is in-sample for the val split (T was fit on averaged val logits). ECE after on the test split is out-of-sample."
 }

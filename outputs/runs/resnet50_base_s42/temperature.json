@@ -1,0 +1,9 @@
+{
+  "temperature": 1.324021622246773,
+  "fit_split": "val",
+  "val_nll_before": 0.8243250846862793,
+  "val_nll_after": 0.801740288734436,
+  "ece_before_temperature": 0.07768215098334862,
+  "ece_after_temperature": 0.03025281678244796,
+  "ece_in_sample_note": "ECE after is in-sample for the val split (T was fit on val). ECE after on the test split is out-of-sample."
+}
