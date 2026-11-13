@@ -71,3 +71,29 @@ variant is not retrained — this is documented as a limitation.
 `scripts/evaluate_test.py` hardcodes these hashes in `FROZEN_HASHES` and calls
 `verify_checkpoint_hashes()` before any evaluation. It also calls `assert_working_tree_clean()`
 before any test-set run to ensure the evaluation code is committed.
+
+
+## Test evaluation record
+
+- **Evaluated at commit:** `0122e8d` (phase5prep3)
+- **Evaluation date/time:** 2026-11-13T14:51:07 IST
+- **Script:** `python scripts/evaluate_test.py --all-primary --confirm-test`
+- **Result files committed in:** `1807f23`
+  - `outputs/runs/densenet121_base_s42/metrics_test.json`
+  - `outputs/runs/densenet121_base_s43/metrics_test.json`
+  - `outputs/runs/densenet121_base_s44/metrics_test.json`
+  - `outputs/runs/resnet50_base_s42/metrics_test.json`
+  - `outputs/runs/resnet50_base_s43/metrics_test.json`
+  - `outputs/runs/resnet50_base_s44/metrics_test.json`
+  - `outputs/runs/efficientnet_b0_base_s42/metrics_test.json`
+  - `outputs/runs/efficientnet_b0_base_s43/metrics_test.json`
+  - `outputs/runs/efficientnet_b0_base_s44/metrics_test.json`
+  - `outputs/results/ensemble_test.json`
+- **Deviation — temperature.json overwrite incident:**
+  The test run unconditionally refitted and overwrote all 9 `temperature.json` files,
+  dropping the `ece_before_temperature`, `ece_after_temperature`, and `ece_in_sample_note`
+  fields. User restored the files from git. T values were unchanged (verified numerically
+  to 1e-10 for all 9 models). Fix: `evaluate_tag()` now reuses an existing `temperature.json`
+  instead of always refitting. Applied in the commit following `1807f23`.
+- **Test set evaluated exactly once. No re-runs permitted.**
+

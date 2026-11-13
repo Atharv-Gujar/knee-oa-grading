@@ -102,3 +102,25 @@ which exceeds the gaps between the best and worst variants (~2 pp). With only 2 
 variant ranking cannot be resolved with confidence; a 3-seed comparison would be needed.
 
 Commit at this checkpoint: **e14ebeb** (fix+phase5prep)
+
+## Phase 5 test evaluation (2026-11-13)
+
+Frozen candidates evaluated ONCE on the test set.
+
+- **Command:** `python scripts/evaluate_test.py --all-primary --confirm-test`
+- **Evaluation code commit:** `0122e8d` (phase5prep3)
+- **Evaluation timestamp:** 2026-11-13T14:51:07 IST
+- **Checkpoint SHA-256 hashes verified at runtime** (all 9 matched `FROZEN_HASHES` in evaluate_test.py).
+- **10 evaluations:** DN121 s42/43/44, ResNet-50 s42/43/44, EffNet-B0 s42/43/44, ensemble.
+- **Result files committed in:** `1807f23` ("Test evaluation of frozen candidates")
+
+**Deviation â€” temperature.json overwrite incident:**
+The test run unconditionally refitted and overwrote all 9 `temperature.json` files,
+dropping the `ece_before_temperature`, `ece_after_temperature`, and `ece_in_sample_note`
+fields that had been committed in `0122e8d`. User restored the files from git.
+Temperature values T were unchanged (confirmed by numerical comparison to 1e-10 for all 9).
+Root cause: `evaluate_tag()` always rewrote `temperature.json` without checking if it
+already existed. Fix applied to `scripts/evaluate_test.py` in the commit that follows `1807f23`.
+
+**Test set evaluated exactly once. No re-runs permitted.**
+

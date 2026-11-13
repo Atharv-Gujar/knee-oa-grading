@@ -383,11 +383,20 @@ def evaluate_tag(
     ckpt_hash = sha256_file(best_pt)
     git_commit = get_git_commit()
 
-    # Refuse to overwrite unless hash changed
-    if out_path.exists() and not force:
+    # Hard guard: never overwrite an existing test-split result file.
+    # --force only allows overwriting val results (dry runs).
+    if out_path.exists():
         with open(out_path) as f:
             prev = json.load(f)
-        if prev.get("checkpoint_sha256") == ckpt_hash and prev.get("git_commit") == git_commit:
+        if prev.get("split") == "test":
+            print(
+                f"\n[ERROR] {out_path} already contains test-set results (split=test).\n"
+                f"  Test set was evaluated once; re-evaluation is not permitted.\n"
+                f"  --force does NOT override this guard for test results."
+            )
+            sys.exit(1)
+        # For val results: skip if same checkpoint+commit, honour --force
+        if not force and prev.get("checkpoint_sha256") == ckpt_hash and prev.get("git_commit") == git_commit:
             print(f"  [skip] {out_path} already exists with same checkpoint+commit. Use --force to overwrite.")
             return prev
 
@@ -402,18 +411,25 @@ def evaluate_tag(
 
     loaders = get_dataloaders(cfg)
 
-    # Always fit temperature on val
-    print(f"  Fitting temperature on val set...")
-    val_logits, val_labels, val_names = collect_logits(model, loaders["val"], device, amp_enabled)
-    T = fit_temperature(val_logits, val_labels)
+    # Load temperature from committed file if it exists; only fit if absent.
+    # This prevents refitting (and overwriting ECE fields) on subsequent runs.
     temp_path = run_dir / "temperature.json"
-    temp_path.write_text(json.dumps({"temperature": T, "fit_split": "val",
-                                      "val_nll_before": float(-np.log(scipy_softmax(val_logits, axis=1)[
-                                          np.arange(len(val_labels)), val_labels]).mean()),
-                                      "val_nll_after": float(-np.log(apply_temperature(val_logits, T)[
-                                          np.arange(len(val_labels)), val_labels]).mean())
-                                      }, indent=2))
-    print(f"    Temperature T={T:.4f} saved to {temp_path}")
+    if temp_path.exists():
+        T = json.loads(temp_path.read_text())["temperature"]
+        print(f"  Loaded existing temperature T={T:.4f} from {temp_path} (not refitting)")
+    else:
+        print(f"  Fitting temperature on val set...")
+        val_logits, val_labels, val_names = collect_logits(model, loaders["val"], device, amp_enabled)
+        T = fit_temperature(val_logits, val_labels)
+        temp_path.write_text(json.dumps({
+            "temperature": T,
+            "fit_split": "val",
+            "val_nll_before": float(-np.log(scipy_softmax(val_logits, axis=1)[
+                np.arange(len(val_labels)), val_labels]).mean()),
+            "val_nll_after": float(-np.log(apply_temperature(val_logits, T)[
+                np.arange(len(val_labels)), val_labels]).mean()),
+        }, indent=2))
+        print(f"    Temperature T={T:.4f} saved to {temp_path}")
 
     # Evaluate on requested split
     loader = loaders[split]
@@ -455,10 +471,20 @@ def evaluate_ensemble(
 ) -> dict:
     """Average logits over multiple tags, apply ensemble temperature, evaluate."""
     out_path = RESULTS_DIR / (f"ensemble_val.json" if split == "val" else "ensemble_test.json")
-    if out_path.exists() and not force:
-        print(f"  [skip] {out_path} already exists. Use --force to overwrite.")
+    if out_path.exists():
         with open(out_path) as f:
-            return json.load(f)
+            prev = json.load(f)
+        # Hard guard: never overwrite existing test results
+        if prev.get("split") == "test":
+            print(
+                f"\n[ERROR] {out_path} already contains test-set ensemble results (split=test).\n"
+                f"  Test set was evaluated once; re-evaluation is not permitted.\n"
+                f"  --force does NOT override this guard for test results."
+            )
+            sys.exit(1)
+        if not force:
+            print(f"  [skip] {out_path} already exists. Use --force to overwrite.")
+            return prev
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     all_logits_val, all_logits_split = [], []
@@ -495,11 +521,18 @@ def evaluate_ensemble(
 
     # Average logits (not softmax) — protocol §2
     avg_val_logits = np.mean(all_logits_val, axis=0)
-    T = fit_temperature(avg_val_logits, labels_ref)
     ens_temp_path = RESULTS_DIR / "ensemble_temperature.json"
-    ens_temp_path.write_text(json.dumps({"temperature": T, "fit_split": "val",
-                                          "constituent_tags": tags}, indent=2))
-    print(f"  Ensemble T={T:.4f}")
+    if ens_temp_path.exists():
+        T = json.loads(ens_temp_path.read_text())["temperature"]
+        print(f"  Loaded existing ensemble temperature T={T:.4f} from {ens_temp_path} (not refitting)")
+    else:
+        T = fit_temperature(avg_val_logits, labels_ref)
+        ens_temp_path.write_text(json.dumps({
+            "temperature": T,
+            "fit_split": "val",
+            "constituent_tags": tags,
+        }, indent=2))
+        print(f"  Ensemble T={T:.4f} saved to {ens_temp_path}")
 
     if split == "val":
         eval_logits = avg_val_logits
