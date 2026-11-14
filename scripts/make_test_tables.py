@@ -107,14 +107,11 @@ def build_tables() -> str:
 
     p("# Phase 5 Test-Set Results")
     p("")
-    p("> **Note:** These tables are built from saved JSON files only.")
-    p("> No model is loaded; no metric is recomputed.")
-    p("> ECE values are **after temperature scaling** (ECE before scaling is not")
-    p("> stored in the test JSONs — see `temperature.json` for val-set ECE before/after).")
-    p("> Bootstrap 95% CIs are patient-level (10 000 resamples, seed 42), computed")
-    p("> at evaluation time and read verbatim from the saved files.")
-    p("> Mean and std are over 3 seeds (sample std, ddof=1).")
-    p("> No significance claims are made between close results.")
+    p("Tables built from saved JSON files only. No model loaded; no metric recomputed.")
+    p("ECE is **after temperature scaling** (before-scaling ECE is in `temperature.json`, val set only).")
+    p("Bootstrap 95% CIs are **patient-level** (10 000 resamples, seed 42), read verbatim from files.")
+    p("Mean ± std for grouped rows uses **sample std (ddof=1)** over 3 seeds.")
+    p("No significance claims between close results.")
     p("")
 
     # --- Summary table ---

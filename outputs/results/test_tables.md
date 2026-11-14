@@ -1,13 +1,10 @@
 # Phase 5 Test-Set Results
 
-> **Note:** These tables are built from saved JSON files only.
-> No model is loaded; no metric is recomputed.
-> ECE values are **after temperature scaling** (ECE before scaling is not
-> stored in the test JSONs — see `temperature.json` for val-set ECE before/after).
-> Bootstrap 95% CIs are patient-level (10 000 resamples, seed 42), computed
-> at evaluation time and read verbatim from the saved files.
-> Mean and std are over 3 seeds (sample std, ddof=1).
-> No significance claims are made between close results.
+Tables built from saved JSON files only. No model loaded; no metric recomputed.
+ECE is **after temperature scaling** (before-scaling ECE is in `temperature.json`, val set only).
+Bootstrap 95% CIs are **patient-level** (10 000 resamples, seed 42), read verbatim from files.
+Mean ± std for grouped rows uses **sample std (ddof=1)** over 3 seeds.
+No significance claims between close results.
 
 ## 1. Summary table
 
