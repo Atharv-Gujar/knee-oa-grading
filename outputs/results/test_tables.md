@@ -198,7 +198,118 @@
 | KL3 | 0.8161 | 0.8161 | 0.8161 | 223 |
 | KL4 | 0.8667 | 0.7647 | 0.8125 | 51 |
 
-## 6. Metrics NOT available in the saved test JSONs
+## 6. Confusion matrices (from saved test JSONs)
+
+> Rows = true KL grade, columns = predicted KL grade.
+> Read verbatim from `confusion_matrix` in each test JSON; not recomputed.
+
+### DenseNet-121
+
+**densenet121_base_s42**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 494 | 118 | 27 | 0 | 0 |
+| KL1 | 96 | 113 | 81 | 6 | 0 |
+| KL2 | 31 | 79 | 314 | 23 | 0 |
+| KL3 | 0 | 5 | 35 | 178 | 5 |
+| KL4 | 0 | 0 | 0 | 11 | 40 |
+
+**densenet121_base_s43**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 492 | 114 | 33 | 0 | 0 |
+| KL1 | 97 | 107 | 87 | 5 | 0 |
+| KL2 | 35 | 60 | 308 | 44 | 0 |
+| KL3 | 0 | 3 | 24 | 187 | 9 |
+| KL4 | 0 | 0 | 0 | 9 | 42 |
+
+**densenet121_base_s44**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 508 | 102 | 29 | 0 | 0 |
+| KL1 | 116 | 119 | 60 | 1 | 0 |
+| KL2 | 46 | 81 | 296 | 24 | 0 |
+| KL3 | 1 | 6 | 37 | 175 | 4 |
+| KL4 | 0 | 0 | 0 | 13 | 38 |
+
+### ResNet-50
+
+**resnet50_base_s42**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 542 | 57 | 40 | 0 | 0 |
+| KL1 | 137 | 52 | 102 | 5 | 0 |
+| KL2 | 56 | 47 | 314 | 30 | 0 |
+| KL3 | 0 | 3 | 38 | 171 | 11 |
+| KL4 | 0 | 0 | 0 | 9 | 42 |
+
+**resnet50_base_s43**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 547 | 51 | 41 | 0 | 0 |
+| KL1 | 137 | 73 | 82 | 4 | 0 |
+| KL2 | 67 | 61 | 296 | 23 | 0 |
+| KL3 | 0 | 7 | 39 | 165 | 12 |
+| KL4 | 0 | 0 | 1 | 8 | 42 |
+
+**resnet50_base_s44**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 544 | 61 | 34 | 0 | 0 |
+| KL1 | 136 | 72 | 81 | 7 | 0 |
+| KL2 | 53 | 56 | 306 | 32 | 0 |
+| KL3 | 0 | 5 | 40 | 169 | 9 |
+| KL4 | 0 | 0 | 0 | 9 | 42 |
+
+### EfficientNet-B0
+
+**efficientnet_b0_base_s42**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 516 | 79 | 44 | 0 | 0 |
+| KL1 | 155 | 75 | 62 | 4 | 0 |
+| KL2 | 78 | 80 | 267 | 22 | 0 |
+| KL3 | 3 | 8 | 47 | 161 | 4 |
+| KL4 | 0 | 0 | 4 | 13 | 34 |
+
+**efficientnet_b0_base_s43**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 521 | 76 | 40 | 2 | 0 |
+| KL1 | 142 | 80 | 64 | 10 | 0 |
+| KL2 | 86 | 68 | 256 | 37 | 0 |
+| KL3 | 4 | 9 | 39 | 162 | 9 |
+| KL4 | 0 | 0 | 0 | 12 | 39 |
+
+**efficientnet_b0_base_s44**
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 506 | 82 | 51 | 0 | 0 |
+| KL1 | 149 | 76 | 65 | 6 | 0 |
+| KL2 | 69 | 78 | 268 | 32 | 0 |
+| KL3 | 1 | 12 | 36 | 167 | 7 |
+| KL4 | 0 | 0 | 2 | 9 | 40 |
+
+### Ensemble (DN121 s42+s43+s44)
+
+| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |
+|--------------|-----|-----|-----|-----|-----|
+| KL0 | 522 | 92 | 25 | 0 | 0 |
+| KL1 | 103 | 117 | 72 | 4 | 0 |
+| KL2 | 35 | 70 | 317 | 25 | 0 |
+| KL3 | 0 | 7 | 28 | 182 | 6 |
+| KL4 | 0 | 0 | 0 | 12 | 39 |
+
+## 7. Metrics NOT available in the saved test JSONs
 
 The following metrics are **not** present in the test JSONs and are therefore
 **not computed or reported** here:
@@ -213,7 +324,7 @@ If a single documented descriptive pass for these is later approved,
 it must load the saved results (not re-run any model) and must not overwrite
 any existing result file.
 
-## 7. Metadata
+## 8. Metadata
 
 - Evaluation code commit: `0122e8d`
 - Evaluation timestamp: `2026-11-13T14:51:07.168346`

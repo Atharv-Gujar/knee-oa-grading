@@ -307,8 +307,37 @@ def build_tables() -> str:
         p(f"| {grade} | {pc['precision']:.4f} | {pc['recall']:.4f} | {pc['f1']:.4f} | {pc['support']} |")
     p("")
 
+    # --- Confusion matrices ---
+    p("## 6. Confusion matrices (from saved test JSONs)")
+    p("")
+    p("> Rows = true KL grade, columns = predicted KL grade.")
+    p("> Read verbatim from `confusion_matrix` in each test JSON; not recomputed.")
+    p("")
+    for arch, tags in ARCH_SEEDS.items():
+        p(f"### {arch}")
+        p("")
+        for tag in tags:
+            r = load_single(tag)
+            p(f"**{tag}**")
+            p("")
+            p("| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |")
+            p("|--------------|-----|-----|-----|-----|-----|")
+            cm = r["confusion_matrix"]
+            for i, row in enumerate(cm):
+                p("| KL" + str(i) + " | " + " | ".join(str(v) for v in row) + " |")
+            p("")
+
+    p(f"### Ensemble (DN121 s42+s43+s44)")
+    p("")
+    p("| True↓ / Pred→ | KL0 | KL1 | KL2 | KL3 | KL4 |")
+    p("|--------------|-----|-----|-----|-----|-----|")
+    cm = ens["confusion_matrix"]
+    for i, row in enumerate(cm):
+        p("| KL" + str(i) + " | " + " | ".join(str(v) for v in row) + " |")
+    p("")
+
     # --- Missing metrics note ---
-    p("## 6. Metrics NOT available in the saved test JSONs")
+    p("## 7. Metrics NOT available in the saved test JSONs")
     p("")
     p("The following metrics are **not** present in the test JSONs and are therefore")
     p("**not computed or reported** here:")
@@ -325,7 +354,7 @@ def build_tables() -> str:
     p("")
 
     # --- Metadata ---
-    p("## 7. Metadata")
+    p("## 8. Metadata")
     p("")
     r0 = load_single("densenet121_base_s42")
     p(f"- Evaluation code commit: `{r0['git_commit']}`")
@@ -349,3 +378,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
