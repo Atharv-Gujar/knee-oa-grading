@@ -287,8 +287,17 @@ The two label sets differ on these 10 radiographs. This is **not** described as
 | 4 | 206 | 13.2 |
 | **Total** | **1 566** | |
 
-**Expert-I secondary set** = 1 566 (same radiographs, Expert-I label used).  
-**Expert-II secondary set** = 1 566 (same radiographs, Expert-II label used).
+**Expert-I secondary set** = all distinct radiographs without a within-expert-I conflict
+(no within-expert-I exact conflict), carrying Expert-I labels. This set **includes** the
+10 between-expert label differences labelled with Expert-I grade. It differs from the primary
+set only on those ~10 images. n <= 1 579.
+
+**Expert-II secondary set** = symmetrically defined using Expert-II entries and labels.
+Includes the 10 between-expert differences labelled Expert-II grade. n <= 1 579.
+
+> On the **primary set** both label sets are identical by construction.
+> The secondary sets differ from the primary set only on the ~10 between-expert disagreement images.
+> Do NOT describe the secondary sets as independent annotations.
 
 **Bootstrap unit:** radiograph (content SHA256). No patient IDs available; CIs may be too narrow.
 

@@ -1,9 +1,11 @@
 # External Evaluation Protocol — Gornale & Patravali 2020
 
-**Status:** DRAFT — awaiting user approval before any model evaluation.
-**Date written:** 2026-11-14 (v6 — revised per protocol v6 request, 2026-11-17)
-**Prerequisite:** `docs/data_audit_external.md` (v6) accepted and preprocessing option
-(A/B/C/D) approved by user.
+**Status:** APPROVED — user approved 2026-11-17 (geometry conditional corrections applied).
+**Date written:** 2026-11-14; v6 approved 2026-11-17.
+**Geometry (final, frozen):**
+- **Primary / SA-1 / SA-3:** pad shorter side with black to square, resize to 224 × 224, NO CLAHE.
+- **SA-2:** centre crop to square (min-side), resize to 224 × 224.
+**Prerequisite:** `docs/data_audit_external.md` (v6) accepted. Manifest frozen — see §2a.
 
 ---
 
@@ -169,6 +171,20 @@ one representative file entry is used per radiograph per evaluation.
 
 ---
 
+### Data manifest and integrity check
+
+**Manifest:** `docs/external_manifest.csv`
+Contains one row per file entry (3 300 rows) with columns:
+`expert, grade, grade_folder, filename, sha256` (file-level SHA-256, not content SHA-256).
+
+**Manifest SHA-256 (frozen at commit `470cd99`, 2026-11-17T12:17:00Z):**
+`e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567`
+
+`scripts/evaluate_external.py` verifies this hash before any model inference and aborts if it
+does not match, ensuring the external dataset files have not changed since the audit.
+
+---
+
 ## 3. Near-duplicate threshold justification (pre-declared SA-3)
 
 Near-duplicates — radiographs that are not pixel-identical but have high normalised
@@ -255,62 +271,38 @@ uses the same frozen models and preprocessing; no retraining.
 
 ---
 
-## 4. Preprocessing
+## 4. Preprocessing (final — user-approved 2026-11-17)
 
-> [!WARNING]
-> **Awaiting user approval.** See geometry grids in
-> `outputs/figures/external_audit_v3/geometry_grade{0-4}.png`.
-> Do NOT evaluate any model until the user selects one option.
+> [!IMPORTANT]
+> Geometry is frozen and approved. Do NOT modify preprocessing rules after this point.
 
-**CLAHE is NOT applied** (models were trained with `clahe=False`).
+**Primary geometry (frozen):** Pad shorter side with black to square, centre the content,
+resize to **224 x 224**. No CLAHE. Convert to 3-channel (R=G=B).
 
-Options shown in geometry grids (each at 224 × 224):
+**SA-2 geometry (frozen):** Centre crop to square (min-side), resize to **224 x 224**.
 
-| Option | Description | What it loses |
-|--------|-------------|---------------|
-| A — Pad black | Pad shorter dimension with black to square, then resize 224 × 224 | Black borders differ from training distribution |
-| B — Pad edge | Pad with replicated edge pixels to square, then resize | Edge repetition creates unnatural frame |
-| C — Centre crop | Crop central square, resize 224 × 224 | Loses left/right edges of joint space (images are wider than tall ≈ 1.85:1) |
-| D — Stretch | Direct resize to 224 × 224 ignoring aspect ratio | Distorts anatomy: horizontal compression ≈ 1.85× |
+| Evaluation set | Preprocessing | Rationale |
+|---|---|---|
+| Primary, E-I sec, E-II sec, SA-1, SA-3 | Pad black to square then resize 224x224 | Preserves full joint space; black padding matches training background |
+| SA-2 | Centre crop to square then resize 224x224 | Sensitivity analysis: crop removes black borders |
 
-**Selected option:** _PENDING USER SELECTION_
+**Selected option:** Pad black (primary); centre crop (SA-2). No CLAHE on any set.
 
-### 16-bit (I;16) images — conversion rule
+### 16-bit (I;16) images — conversion rule (applies to 80 images only)
 
-- **Number of I;16 images:** exactly 80 per expert (confirmed by `scripts/audit_external_v4.py`).
-- **Conversion rule (fixed, pre-declared):** for each I;16 image individually, compute p1
-  and p99 of that image's raw uint16 pixel values; clip to [p1, p99]; rescale linearly to
-  uint8 [0, 255]. This is a **per-image** operation.
-- **Note on dataset-level values:** across the 80 I;16 images, p99 values range up to
-  ≈ 48 427 (of a maximum possible 65 535), and p1 ≈ 0. The value 48 427 is a
-  dataset-level observation for reference; the actual per-image p99 is used in conversion.
-- **Brightness caveat:** after conversion, the median pixel value of I;16 images is
-  approximately 172, compared to ≈ 142 for the native RGB images and ≈ 162 for the
-  OAI-derived training images. The I;16 images are slightly brighter. Pre-declared limitation.
-- **This rule is fixed** before any model run. It applies only to the 80 I;16 images.
-- 3 non-grayscale RGB images (Moderate grade; mean |R − G| ≤ 9) are flagged but included;
-  converted to grayscale by channel averaging.
+- **Number of I;16 images:** exactly 80 per expert.
+- **Conversion rule (fixed, pre-declared; applies ONLY to I;16 images):**
+  1. Load as uint16.
+  2. Clip to [p1_per_image, p99_per_image] (per-image; removes extreme pixels at tails).
+  3. Rescale linearly to [0, 255] uint8.
+- **This rule is fixed** before any model run. It does NOT apply to RGB images.
+- 3 non-grayscale RGB images (Moderate grade; mean |R − G| <= 9) are included; converted to grayscale by channel mean.
+- **Brightness note:** after conversion, median pixel value of I;16 images is approximately 172 vs 142 for native RGB vs 162 for OAI training images. The I;16 images are slightly brighter. Pre-declared limitation; SA-1 excludes them.
 
 ### Normalisation
 
-ImageNet mean/std (same as training). No other preprocessing changes.
-
-### Pre-declared sensitivity analyses
-
-> **SA-1 (I;16 exclusion):** Re-evaluate all frozen candidates on the primary set after
-> removing the 80 I;16 images. All other settings unchanged. Separate result files.
-
-> **SA-2 (alternative geometry):** Re-evaluate all frozen candidates using the geometry
-> option NOT chosen as primary. All other settings unchanged. Separate result files
-> (`_geom_alt` suffix). The alternative option will be recorded once the user sends their
-> primary geometry choice.
-
-> **SA-3 (near-duplicate merging):** Re-evaluate all frozen candidates after merging
-> near-duplicate radiograph groups at corr ≥ 0.98 (complete linkage), keeping one
-> representative per group. Separate result files (`_sa3` suffix).
-
-All three sensitivity analyses are pre-declared here and may not be added after any
-model output is seen.
+ImageNet statistics: mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225].
+Applied to all sets identically.
 
 ---
 
