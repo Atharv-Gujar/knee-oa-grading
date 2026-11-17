@@ -1,7 +1,7 @@
 # External Evaluation Protocol — Gornale & Patravali 2020
 
 **Status:** DRAFT — awaiting user approval before any model evaluation.
-**Date written:** 2026-11-14 (v4 — revised per Step-C review)
+**Date written:** 2026-11-14 (v5 — revised per Step-C further review)
 **Prerequisite:** `docs/data_audit_external.md` (v4) accepted and preprocessing option
 (A/B/C/D) approved by user.
 
@@ -63,12 +63,17 @@ or normalised correlation ≥ 0.98 on 8-bit grayscale), never on filename or pha
 
 1. **Pool all images** from Expert-I (1 650) and Expert-II (1 650) into a single collection
    of 3 300 images (each image tagged with its source folder and grade label).
-2. **Build duplicate groups** by connected-component clustering:
-   - Two images are linked if their pixel-level normalised correlation is ≥ 0.98 (after
-     resizing both to 128 × 128 8-bit grayscale).
-   - Exact pixel-match pairs (after mode conversion) are always linked regardless of
-     filename.
-   - Each connected component = one **duplicate group**.
+2. **Build duplicate groups** by connected-component clustering using **complete linkage**:
+   - Two images are linked if their pixel-level normalised correlation is ≥ 0.98 (computed
+     on the original 300 × 162 grayscale pixel content, not on a resized thumbnail —
+     thumbnails caused false near-identical correlations due to oversmoothing).
+   - phash alone is not trusted: 25 Cat-C hash collisions were found on genuinely different
+     images.
+   - **Complete linkage** is used (not single linkage): two clusters merge only if every
+     pair across them has correlation ≥ 0.98. Single linkage produces 31 groups where the
+     minimum internal pair correlation is as low as 0.93, indicating chaining of unrelated
+     images.
+   - Each connected component under complete linkage = one **duplicate group**.
 3. **Within each group**, collect all assigned grade labels (Expert-I and Expert-II):
    - If **all** members carry the same grade → **concordant group**: keep one
      representative image with that grade. The representative is the first Expert-I member
@@ -88,20 +93,41 @@ or normalised correlation ≥ 0.98 on 8-bit grayscale), never on filename or pha
 
 Conflicting groups are excluded from all sets and listed in `docs/data_audit_external.md`.
 
-### Group counts (from audit v4)
+### Group counts (from `scripts/audit_external_v5.py`)
+
+> These numbers come from running complete-linkage clustering on all 3 300 original-resolution
+> pixel arrays (300 × 162 uint8 grayscale). No model was loaded.
 
 | Quantity | Count |
 |----------|-------|
-| Total images pooled (3 300) | 3 300 |
-| Concordant groups → primary set | 1 450 |
-| Disagreement groups (cross-expert, 9 images per side) | excluded |
-| Within-expert conflicting groups (E-I: 5 pairs; E-II: 4 pairs) | excluded |
-| Final primary set n | 1 450 |
-| Final Expert-I secondary n | 1 650 minus excluded groups |
-| Final Expert-II secondary n | 1 650 minus excluded groups |
+| Total images pooled | 3 300 |
+| Unique SHA256 (truly distinct images) | 1 633 |
+| Complete-linkage groups at corr ≥ 0.98 | 1 358 |
+| Groups of size > 1 | 1 358 (all groups contain ≥ 2 images) |
+| Largest group size | 18 (all G2, concordant) |
+| Conflicting groups (dropped) | 33 |
+| Concordant groups with both E-I and E-II members | 1 325 |
+| Final **primary** evaluation set n | **1 325** |
+| Final **Expert-I secondary** n | 1 325 |
+| Final **Expert-II secondary** n | 1 325 |
 
-The exact final counts for secondary sets will be recorded when `scripts/evaluate_external.py`
-builds the index, before any model is loaded.
+**Why 1 325, not 1 450?**  
+The earlier n = 1 450 (audit\_v3/v4) counted pairwise-matched images across experts
+after excluding a fixed list of "ambiguous" cases.  The group-based approach here pools
+all 3 300 images, applies complete-linkage clustering, and drops 33 conflicting groups —
+some of which previously escaped the pairwise check because they involved within-expert
+near-duplicates with different grades that only became apparent in the full cluster.
+The group-based definition is more conservative and is the correct one.
+
+**Per-grade counts (primary set, n = 1 325):**
+
+| Grade | n | % |
+|-------|---|---|
+| 0 Normal | 368 | 27.8 |
+| 1 Doubtful | 426 | 32.1 |
+| 2 Mild | 175 | 13.2 |
+| 3 Moderate | 153 | 11.5 |
+| 4 Severe | 203 | 15.3 |
 
 ### Bootstrap unit
 
@@ -139,14 +165,23 @@ Options shown in geometry grids (each at 224 × 224):
 
 ### 16-bit (I;16) images — conversion rule
 
-- **Number of I;16 images:** exactly 80 per expert (confirmed in audit v4).
-- **Conversion rule:** clip raw uint16 values to [p1, p99] per individual image
-  (where p1 ≈ 0 and p99 ≈ 48 427 on this dataset), then rescale linearly to uint8 [0, 255].
-- **Justification:** chosen by histogram matching to training images, not by model accuracy.
-  See `outputs/figures/external_audit_v4/intensity_before_after.png`.
+- **Number of I;16 images:** exactly 80 per expert (confirmed by `scripts/audit_external_v4.py`).
+- **Conversion rule (fixed, pre-declared):** for each I;16 image individually, compute p1
+  and p99 of that image's raw uint16 pixel values; clip to [p1, p99]; rescale linearly to
+  uint8 [0, 255]. This is a **per-image** operation.
+- **Note on dataset-level values:** across the 80 I;16 images, p99 values range up to
+  ≈ 48 427 (of a maximum possible 65 535), and p1 ≈ 0. The value 48 427 is a
+  dataset-level observation used only for reference; the actual per-image p99 is used in
+  the conversion.
+- **Brightness caveat:** after conversion, the median pixel value of I;16 images is
+  approximately 172, compared to ≈ 142 for the native RGB images and ≈ 162 for the
+  OAI-derived training images. The I;16 images therefore appear slightly brighter than
+  the RGB subset. This is a known, pre-declared limitation of the conversion rule.
 - **This rule is fixed** before any model run and cannot be changed after the first evaluation.
+  It applies only to the 80 I;16 images; RGB images are converted to grayscale by standard
+  channel averaging (or direct L-mode use if already grayscale).
 - 3 non-grayscale RGB images (Moderate grade; mean |R − G| ≤ 9) are flagged but included;
-  they are converted to 3-channel grayscale by averaging channels before CLAHE-off preprocessing.
+  they are converted to grayscale by channel averaging.
 
 ### Normalisation
 
@@ -160,6 +195,14 @@ Before any model evaluation, the following sensitivity analysis is registered:
 > subset after removing the 80 I;16 images. All other settings unchanged.
 > This analysis is run in the same evaluation script pass, writing to separate result files.
 > It is pre-declared here and may not be added after seeing model outputs.
+
+> **SA-2 (alternative geometry):** Re-evaluate all frozen candidates using the geometry
+> preprocessing option NOT chosen as primary (i.e., one of A/B/C/D as designated by the
+> user, applied to the same primary agreement set). All other settings unchanged.
+> This analysis is run in the same evaluation script pass, writing to separate result files
+> (suffix `_geom_alt`). It is pre-declared here and may not be added after seeing model
+> outputs. The alternative geometry option will be recorded in this document once the user
+> sends their primary geometry choice.
 
 ---
 
@@ -320,9 +363,10 @@ External results are:
 
 - [ ] `docs/data_audit_external.md` (v4) accepted by user
 - [ ] User selects preprocessing option (A / B / C / D) from geometry grids
-- [ ] User approves this protocol document (v4)
+- [ ] User approves this protocol document (v5)
+- [ ] SA-2 alternative geometry option recorded (after user sends primary choice)
 - [ ] `scripts/evaluate_external.py` written, committed and reviewed by user
 - [ ] Git working tree clean at time of evaluation
 - [ ] All 10 `best.pt` files present and SHA-256 verified
 
-**Do not evaluate any model until all six boxes are checked.**
+**Do not evaluate any model until all seven boxes are checked.**

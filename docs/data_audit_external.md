@@ -42,7 +42,7 @@ data/external/Digital Knee X-ray Images/
 | **Total** | **1 650** | | **1 650** | |
 
 Grade 4 is 206/1 650 = **12.5%** of the full dataset per expert.
-In the agreement subset (n = 1 450 after deduplication and conflict exclusion), grade 4 = 204/1 450 = **14.1%** because the disagreements are concentrated in grades 0 and 1.
+In the agreement subset (n = **1 325** after complete-linkage group-based deduplication and conflict exclusion; see §F and `docs/external_protocol.md §2`), grade 4 = 203/1 325 = **15.3%**. The earlier figure of n = 1 450 (audit v3/v4) used pairwise matching; the corrected figure of **1 325** comes from complete-linkage clustering of all 3 300 original-resolution images at corr ≥ 0.98, which drops 33 conflicting groups (vs the 14 pairs excluded previously).
 
 ---
 
@@ -220,7 +220,7 @@ The first two have modest colour tints (< 11/255 mean channel difference); they 
 
 ### Definition (see `docs/external_protocol.md` §2 for the full protocol)
 
-All images across both experts are clustered into **duplicate groups** by pixel-verified content match (exact equality or norm-corr > 0.98). Each group may contain images from Expert-I, Expert-II, or both.
+All images across both experts are clustered into **duplicate groups** by pixel-verified content match using **complete linkage at normalised correlation ≥ 0.98**, computed on original 300 × 162 grayscale pixel content (not on thumbnails — resizing to 128 × 128 caused oversmoothing and spurious near-perfect correlations for unrelated images). See `scripts/audit_external_v5.py` for the implementation. Each group may contain images from Expert-I, Expert-II, or both.
 
 - **Within-expert same-grade groups:** keep one representative.
 - **Cross-expert same-grade groups:** grade agrees → include in agreement subset.
@@ -229,16 +229,21 @@ All images across both experts are clustered into **duplicate groups** by pixel-
 
 The 5 E-I cross-grade pairs and 4 E-II cross-grade pairs (some overlap the same radiograph) are excluded. The 9 expert disagreements (E-I G0 ↔ E-II G1) are also excluded from the primary set.
 
-### Final evaluation set counts (agreement subset after deduplication and conflict exclusion)
+### Final evaluation set counts (complete-linkage groups, corrected; `scripts/audit_external_v5.py`)
 
-| Grade | n (agreement subset) |
-|-------|---------------------|
-| 0 | 420 |
-| 1 | 451 |
-| 2 | 201 |
-| 3 | 174 |
-| 4 | 204 |
-| **Total** | **1 450** |
+> This supersedes the earlier n = 1 450 (audit v3/v4). The corrected figure uses
+> complete-linkage clustering across all 3 300 original-resolution images.
+
+| Grade | n (primary agreement subset) |
+|-------|------------------------------|
+| 0 | 368 |
+| 1 | 426 |
+| 2 | 175 |
+| 3 | 153 |
+| 4 | 203 |
+| **Total** | **1 325** |
+
+Groups of size > 1: **1 358** (all groups). Largest group: 18 (all G2). Conflicting groups dropped: **33**.
 
 **Bootstrap unit:** duplicate group (not individual image). Images within the same group are resampled together. This is equivalent to image-level bootstrap when all groups have size 1, but correctly handles retained within-expert same-grade duplicates if any remain after exclusion. State explicitly: **there are no patient IDs; images from the same patient may appear as separate groups, so CIs may still be too narrow.**
 
