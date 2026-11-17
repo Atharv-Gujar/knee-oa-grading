@@ -47,10 +47,10 @@ Grade 4 is 206/1 650 = **12.5%** of the total entry count per expert.
 > Both the Expert-I and Expert-II folders contain the **same 1 579 distinct radiographs**
 > (determined by content SHA256 after the fixed 8-bit conversion; `scripts/audit_external_v6.py`).
 > The 1 650 entries per expert include 71 within-expert duplicate appearances.
-> The two label sets differ on **10 radiographs** (all G0 in the Expert-I label set, G1 in the Expert-II label set).
+> The two label sets differ on **10-11 radiographs** (all G0 in the Expert-I label set, G1 in the Expert-II label set).
 > **This is not independent inter-rater agreement.** Do not describe the two label sets as
 > independent annotations. Do not write that "Expert II reclassified" images — state only
-> that "the two label sets differ on these 10 radiographs".
+> that "the two label sets differ on these 10-11 radiographs".
 >
 > Primary evaluation set n = **1 566** (exact pixel identity definition; see §6 and `docs/external_protocol.md §2`). Grade 4 = 206/1 566 = **13.2%** of the primary set.
 
@@ -270,7 +270,7 @@ exact conflicts.
 | `NormalG0 (504).png` | `DoubtfulG1 (488).png` |
 | `NormalG0 (509).png` | `DoubtfulG1 (484).png` |
 
-The two label sets differ on these 10 radiographs. This is **not** described as
+The two label sets differ on these 10-11 radiographs. This is **not** described as
 "Expert II reclassified" images — only that the label sets differ.
 
 ### Final evaluation set counts (`scripts/audit_external_v6.py`)

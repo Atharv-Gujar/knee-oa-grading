@@ -15,7 +15,7 @@
 > Both the Expert-I and Expert-II folders contain the **same 1 579 distinct radiographs**
 > (determined by content SHA256 after the fixed 8-bit conversion; see §2). The two folders
 > each have 1 650 file entries, with 71 extra entries per expert from within-expert
-> duplicate appearances. The two label sets differ on **10 radiographs** (all G0 in
+> duplicate appearances. The two label sets differ on **10-11 radiographs** (all G0 in
 > Expert-I, all G1 in Expert-II). This is **not independent inter-rater agreement** — the
 > dataset does not state whether annotations were made independently or sequentially.
 
@@ -134,10 +134,10 @@ All 10 disagreements are G0 (Expert-I) vs G1 (Expert-II).
 
 > [!IMPORTANT]
 > These 10 label differences are **not independent inter-rater disagreement**. The two
-> label sets differ on these 10 radiographs. Whether the annotations were made
+> label sets differ on these 10-11 radiographs. Whether the annotations were made
 > independently, sequentially, or by the same person at different times is not documented.
 > Do not describe this as "Expert II reclassified" — state only that "the two label sets
-> differ on these 10 radiographs".
+> differ on these 10-11 radiographs".
 
 ### Evaluation sets
 

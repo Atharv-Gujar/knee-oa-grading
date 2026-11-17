@@ -10,8 +10,13 @@ Safety contract
   (fitted on validation during the main experiment). Never refit on external.
 - Results are written to outputs/results/external/<tag>/<set_name>.json.
   Refuses to overwrite existing result files (the external test is run once).
-- Evaluation sets: primary, e1_secondary, e2_secondary, sa1, sa2, sa3
-  (sa1=I;16 excluded, sa2=centre-crop, sa3=near-duplicate merged).
+- Evaluation sets:
+    primary       — concordant radiographs, no conflict (n=1566)
+    e1_secondary  — no within-E-I conflict, E-I label (includes ~10 disagreements)
+    e2_secondary  — no within-E-II conflict, E-II label
+    sa1           — primary minus the 80 I;16 images per expert
+    sa2           — primary with centre-crop preprocessing
+    sa3           — primary with single-linkage near-dup merging (corr≥0.98)
 - Bootstrap resamples by radiograph (content SHA-256), not by image entry.
 - Metrics: per-class recall, balanced accuracy, macro-F1, QWK, MAE,
   within-one accuracy, early-OA sensitivity/specificity/AUC (KL0v1, KL01v2+).
@@ -30,6 +35,9 @@ python scripts/evaluate_external.py --tag densenet121_base_s42 --confirm-externa
 
 # Ensemble:
 python scripts/evaluate_external.py --ensemble --confirm-external
+
+# All candidates (run by user):
+python scripts/evaluate_external.py --all-candidates --confirm-external
 
 See docs/external_protocol.md for the full protocol.
 """
@@ -58,25 +66,27 @@ EXT_ROOT = (
 RUNS_DIR = PROJECT_ROOT / "outputs" / "runs"
 RESULTS_EXT_DIR = PROJECT_ROOT / "outputs" / "results" / "external"
 MANIFEST_PATH = PROJECT_ROOT / "docs" / "external_manifest.csv"
-AUDIT_JSON = PROJECT_ROOT / "outputs" / "figures" / "external_audit_v6" / "audit_v6_summary.json"
+AUDIT_JSON = (
+    PROJECT_ROOT / "outputs" / "figures" / "external_audit_v6" / "audit_v6_summary.json"
+)
 
-# Freeze timestamp for the manifest (UTC, ISO-8601)
 MANIFEST_FREEZE_TS = "2026-11-17T12:17:00Z"
 MANIFEST_SHA256 = "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567"
 
-# SHA-256 hashes of best.pt for every frozen candidate.
 FROZEN_HASHES: dict[str, str] = {
-    "densenet121_base_s42":    "c8e18a23ac13fe08cc3d1197bc382f6d7581f65cb90305cd6af49a754b458eb4",
-    "densenet121_base_s43":    "e60db608bc47d10163ee52ba53aab26bd3c30b0d6d8623b7271413b53bf43b30",
-    "densenet121_base_s44":    "982c64441f9663338469b175870477ecd55cd17663d58a9d114b3023919571a6",
-    "resnet50_base_s42":       "4a0c22ba5e04825a49669d4c7c9abf6ef2452ec6acd6993760960deddaddd0ea",
-    "resnet50_base_s43":       "185413d1bb5912f065a0e9d89c3b16fcd139e01254ce33a834d2217b32ba39d1",
-    "resnet50_base_s44":       "d7961572921d6e5aa577f8f36d01f3ee9ffac5d8311eef241013dd87db59aa7e",
+    "densenet121_base_s42":     "c8e18a23ac13fe08cc3d1197bc382f6d7581f65cb90305cd6af49a754b458eb4",
+    "densenet121_base_s43":     "e60db608bc47d10163ee52ba53aab26bd3c30b0d6d8623b7271413b53bf43b30",
+    "densenet121_base_s44":     "982c64441f9663338469b175870477ecd55cd17663d58a9d114b3023919571a6",
+    "resnet50_base_s42":        "4a0c22ba5e04825a49669d4c7c9abf6ef2452ec6acd6993760960deddaddd0ea",
+    "resnet50_base_s43":        "185413d1bb5912f065a0e9d89c3b16fcd139e01254ce33a834d2217b32ba39d1",
+    "resnet50_base_s44":        "d7961572921d6e5aa577f8f36d01f3ee9ffac5d8311eef241013dd87db59aa7e",
     "efficientnet_b0_base_s42": "50260feee5c1b83389a9b22570d4fe8e5a71f23c76423bcbea5df3d7ab949021",
     "efficientnet_b0_base_s43": "1b438ebb6259a2fd2e23f10bc530b309b5cef70476b538f7d61620edb71f72f6",
     "efficientnet_b0_base_s44": "53b386f1d8d55dd14726cff832467a6412eb7d5fc16cd7a3a3adc46c6ce1d4a3",
 }
 ENSEMBLE_TEMP_PATH = PROJECT_ROOT / "outputs" / "results" / "ensemble_temperature.json"
+
+ALL_CANDIDATE_TAGS = list(FROZEN_HASHES.keys())
 
 GRADE_FOLDER_MAP: dict[str, int] = {
     "0Normal": 0, "1Doubtful": 1, "2Mild": 2, "3Moderate": 3, "4Severe": 4
@@ -86,12 +96,14 @@ EXPERT_DIRS = {
     "e2": EXT_ROOT / "MedicalExpert-II" / "MedicalExpert-II",
 }
 
-# Near-duplicate threshold for SA-3 (pre-declared; corr ≥ 0.98 single-linkage)
-SA3_CORR_THRESHOLD = 0.98
+SA3_CORR_THRESHOLD = 0.98  # pre-declared; see docs/external_protocol.md §3
+
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+IMAGENET_STD  = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
 # ---------------------------------------------------------------------------
-# File utilities
+# File / git utilities
 # ---------------------------------------------------------------------------
 
 def sha256_file(path: Path) -> str:
@@ -102,8 +114,7 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def sha256_array(arr: "np.ndarray") -> str:
-    """Content SHA-256 of a uint8 numpy array."""
+def sha256_array(arr: np.ndarray) -> str:
     return hashlib.sha256(arr.tobytes()).hexdigest()
 
 
@@ -132,7 +143,6 @@ def get_git_commit() -> str:
 
 
 def verify_manifest() -> None:
-    """Check manifest CSV SHA-256 matches the frozen value."""
     if not MANIFEST_PATH.exists():
         print(f"[ERROR] Manifest not found: {MANIFEST_PATH}")
         sys.exit(1)
@@ -141,16 +151,15 @@ def verify_manifest() -> None:
         print(
             f"[ERROR] Manifest SHA-256 mismatch!\n"
             f"  expected: {MANIFEST_SHA256}\n"
-            f"  actual  : {actual}\n"
-            "  The external dataset files or manifest may have changed."
+            f"  actual  : {actual}"
         )
         sys.exit(1)
-    print(f"  [OK] Manifest SHA-256 verified ({MANIFEST_PATH.name}).")
+    print(f"  [OK] Manifest SHA-256 verified.")
 
 
 def verify_checkpoint(tag: str) -> None:
     if tag not in FROZEN_HASHES:
-        print(f"[ERROR] No frozen hash for tag '{tag}'. Add it to FROZEN_HASHES.")
+        print(f"[ERROR] No frozen hash for tag '{tag}'.")
         sys.exit(1)
     best_pt = RUNS_DIR / tag / "best.pt"
     if not best_pt.exists():
@@ -158,11 +167,7 @@ def verify_checkpoint(tag: str) -> None:
         sys.exit(1)
     actual = sha256_file(best_pt)
     if actual != FROZEN_HASHES[tag]:
-        print(
-            f"[ERROR] Checkpoint hash mismatch for {tag}!\n"
-            f"  expected: {FROZEN_HASHES[tag]}\n"
-            f"  actual  : {actual}"
-        )
+        print(f"[ERROR] Checkpoint hash mismatch for {tag}!")
         sys.exit(1)
 
 
@@ -176,17 +181,13 @@ def refuse_overwrite(path: Path) -> None:
 
 
 def load_temperature(tag: str) -> float:
-    """Load temperature from the validation-fitted temperature.json.
-
-    Never refits on external data.
-    """
     t_path = RUNS_DIR / tag / "temperature.json"
     if not t_path.exists():
         print(f"[ERROR] temperature.json not found: {t_path}")
         sys.exit(1)
     data = json.loads(t_path.read_text())
     T = float(data["temperature"])
-    print(f"  [OK] Loaded T={T:.4f} from {t_path} (validation-fitted, not refit).")
+    print(f"  [OK] T={T:.4f} from {t_path.name} (val-fitted, never refit).")
     return T
 
 
@@ -196,7 +197,7 @@ def load_ensemble_temperature() -> float:
         sys.exit(1)
     data = json.loads(ENSEMBLE_TEMP_PATH.read_text())
     T = float(data["temperature"])
-    print(f"  [OK] Ensemble T={T:.4f} (validation-fitted).")
+    print(f"  [OK] Ensemble T={T:.4f} (val-fitted).")
     return T
 
 
@@ -204,14 +205,15 @@ def load_ensemble_temperature() -> float:
 # Image loading and preprocessing
 # ---------------------------------------------------------------------------
 
-def load_as_uint8(path: Path) -> "np.ndarray":
+def load_as_uint8(path: Path) -> np.ndarray:
     """Load any external image (RGB or I;16) to uint8 HxW numpy array.
 
-    Rule (applies to I;16 images only; fixed and pre-declared):
+    Rule for I;16 images (pre-declared, applies ONLY to those 80 images):
       1. Load as uint16.
       2. Clip to [p1_per_image, p99_per_image].
       3. Rescale linearly to [0, 255] uint8.
-    For RGB images: convert to grayscale (mean of R,G,B channels).
+    For RGB images: convert to grayscale (OpenCV BGR2GRAY).
+    For mode-L (grayscale uint8): return as-is.
     """
     import cv2
     img_raw = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
@@ -219,69 +221,61 @@ def load_as_uint8(path: Path) -> "np.ndarray":
         raise ValueError(f"Could not read image: {path}")
 
     if img_raw.dtype == np.uint16:
-        # I;16 → uint8 via per-image percentile clipping
-        p1 = np.percentile(img_raw, 1)
+        p1  = np.percentile(img_raw, 1)
         p99 = np.percentile(img_raw, 99)
         if p99 <= p1:
-            img8 = np.zeros(img_raw.shape, dtype=np.uint8)
-        else:
-            clipped = np.clip(img_raw.astype(np.float32), p1, p99)
-            img8 = ((clipped - p1) / (p99 - p1) * 255).astype(np.uint8)
-        return img8
+            return np.zeros(img_raw.shape, dtype=np.uint8)
+        clipped = np.clip(img_raw.astype(np.float32), p1, p99)
+        return ((clipped - p1) / (p99 - p1) * 255).astype(np.uint8)
 
-    # uint8: could be grayscale (H,W) or colour (H,W,3)/(H,W,4)
     if img_raw.ndim == 2:
-        return img_raw
+        return img_raw  # already grayscale uint8
+
     if img_raw.shape[2] == 4:
         img_raw = img_raw[:, :, :3]
-    # BGR → grayscale
     return cv2.cvtColor(img_raw, cv2.COLOR_BGR2GRAY)
 
 
-def pad_black_to_square(gray: "np.ndarray", target: int = 224) -> "np.ndarray":
-    """Primary preprocessing: pad shorter side with black, then resize to target×target.
+def pad_black_to_square(gray: np.ndarray, target: int = 224) -> np.ndarray:
+    """Primary preprocessing: pad shorter side with black, resize to target×target.
 
-    No CLAHE. Converts to 3-channel RGB for ImageNet normalisation.
+    No CLAHE. Output is 3-channel uint8 HxWx3 (R=G=B).
     """
     import cv2
     h, w = gray.shape[:2]
     side = max(h, w)
     canvas = np.zeros((side, side), dtype=gray.dtype)
-    top = (side - h) // 2
+    top  = (side - h) // 2
     left = (side - w) // 2
     canvas[top:top + h, left:left + w] = gray
     resized = cv2.resize(canvas, (target, target), interpolation=cv2.INTER_LINEAR)
-    # 3-channel for ImageNet normalisation
     return np.stack([resized, resized, resized], axis=2)
 
 
-def centre_crop_to_square(gray: "np.ndarray", target: int = 224) -> "np.ndarray":
-    """SA-2 preprocessing: centre crop to square (min-side), then resize to target×target."""
+def centre_crop_to_square(gray: np.ndarray, target: int = 224) -> np.ndarray:
+    """SA-2 preprocessing: centre crop to square (min-side), resize to target×target."""
     import cv2
     h, w = gray.shape[:2]
     side = min(h, w)
-    top = (h - side) // 2
+    top  = (h - side) // 2
     left = (w - side) // 2
     cropped = gray[top:top + side, left:left + side]
     resized = cv2.resize(cropped, (target, target), interpolation=cv2.INTER_LINEAR)
     return np.stack([resized, resized, resized], axis=2)
 
 
-def to_tensor(rgb_uint8: "np.ndarray") -> "np.ndarray":
+def to_tensor(rgb_uint8: np.ndarray) -> np.ndarray:
     """HxWx3 uint8 → 3xHxW float32, ImageNet-normalised."""
-    MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-    STD  = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-    img = rgb_uint8.astype(np.float32) / 255.0  # [0,1]
-    img = (img - MEAN) / STD                     # normalise
-    return img.transpose(2, 0, 1)                # CxHxW
+    img = rgb_uint8.astype(np.float32) / 255.0
+    img = (img - IMAGENET_MEAN) / IMAGENET_STD
+    return img.transpose(2, 0, 1)
 
 
 # ---------------------------------------------------------------------------
-# Dataset building (CPU only, no model)
+# Manifest and evaluation set building
 # ---------------------------------------------------------------------------
 
 def load_manifest() -> list[dict]:
-    """Return list of dicts from external_manifest.csv."""
     rows = []
     with open(MANIFEST_PATH, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
@@ -291,106 +285,204 @@ def load_manifest() -> list[dict]:
 
 
 def build_evaluation_sets(audit_json: dict) -> dict[str, list[dict]]:
-    """Build evaluation set membership from audit_v6 results.
+    """Build all evaluation sets from audit_v6 results.
 
-    Returns dict of set_name -> list of dicts with keys:
-      path, grade, expert, content_sha, set_membership
+    Returns dict of set_name -> list of items with:
+      path, grade, expert, content_sha, is_i16, preprocess
     """
-    # Collect all file entries with their content SHA
-    import cv2
+    within_e1_tails = {r["sha_tail"] for r in audit_json["within_e1_conflicts"]}
+    within_e2_tails = {r["sha_tail"] for r in audit_json["within_e2_conflicts"]}
+    between_tails   = {r["sha_tail"] for r in audit_json["between_conflicts"]}
 
-    # Build sha -> {e1_grade, e2_grade, e1_paths, e2_paths}
-    rows = load_manifest()
+    print("  Building content SHA index (scanning pixels)...")
+    # Group entries by content SHA (pixel-identical identity)
+    expert_content: dict[str, dict[str, dict]] = {
+        "MedicalExpert-I": {},
+        "MedicalExpert-II": {},
+    }
 
-    # Group by (expert, sha) to find content SHA per entry
-    # We need to recompute content SHA for each file
-    # (the manifest has file SHA, not content SHA; we need pixel-identical grouping)
-    # We use the audit JSON's conflict lists as the ground truth for exclusions.
+    manifest_rows = load_manifest()
+    for row in manifest_rows:
+        expert      = row["expert"]
+        grade       = row["grade"]
+        grade_folder= row["grade_folder"]
+        fname       = row["filename"]
+        expert_key  = "e1" if ("I" in expert and "II" not in expert) else "e2"
+        path        = EXPERT_DIRS[expert_key] / grade_folder / fname
+        gray        = load_as_uint8(path)
+        c_sha       = sha256_array(gray)
+        sha_tail    = c_sha[-8:]
+        is_i16      = (gray.dtype == np.uint8 and  # already converted; check mode via cv2
+                       _is_i16_file(path))
 
-    within_e1_shas = {r["sha_tail"] for r in audit_json["within_e1_conflicts"]}
-    within_e2_shas = {r["sha_tail"] for r in audit_json["within_e2_conflicts"]}
-    between_shas   = {r["sha_tail"] for r in audit_json["between_conflicts"]}
-    # shas above are 8-char tails; we need full shas from actual file hashing
+        if c_sha not in expert_content[expert]:
+            expert_content[expert][c_sha] = {
+                "grade": grade, "paths": [], "sha_tail": sha_tail, "is_i16": is_i16
+            }
+        expert_content[expert][c_sha]["paths"].append(str(path))
 
-    # Map sha_tail -> full content sha (computed at audit time)
-    # We re-derive by hashing pixel arrays of a representative file
-    # Strategy: load manifest rows, compute content SHA on first appearance
-    expert_map: dict[str, dict] = {"MedicalExpert-I": {}, "MedicalExpert-II": {}}
+    # Build radiograph-level view
+    all_shas = (set(expert_content["MedicalExpert-I"])
+                | set(expert_content["MedicalExpert-II"]))
 
-    print("  Computing content SHA256 for all entries (may take ~30 s)...")
-    for row in rows:
-        expert = row["expert"]
-        grade  = row["grade"]
-        grade_folder = row["grade_folder"]
-        fname  = row["filename"]
-        path   = EXPERT_DIRS["e1" if "I" in expert and "II" not in expert else "e2"] / grade_folder / fname
-        gray   = load_as_uint8(path)
-        c_sha  = sha256_array(gray)
-        if c_sha not in expert_map[expert]:
-            expert_map[expert][c_sha] = {"grade": grade, "paths": [], "sha_tail": c_sha[-8:]}
-        expert_map[expert][c_sha]["paths"].append(str(path))
-
-    # Build radiograph-level view: sha -> {e1_grade or None, e2_grade or None}
-    all_shas = set(expert_map["MedicalExpert-I"]) | set(expert_map["MedicalExpert-II"])
-
-    primary      = []  # concordant, no conflict
-    e1_secondary = []  # all without within-e1 conflict (E-I label)
-    e2_secondary = []  # all without within-e2 conflict (E-II label)
+    primary      = []
+    e1_secondary = []
+    e2_secondary = []
 
     for sha in all_shas:
-        e1 = expert_map["MedicalExpert-I"].get(sha)
-        e2 = expert_map["MedicalExpert-II"].get(sha)
+        e1 = expert_content["MedicalExpert-I"].get(sha)
+        e2 = expert_content["MedicalExpert-II"].get(sha)
         tail = sha[-8:]
 
-        # Pick a canonical path and grade for each expert
         e1_grade = e1["grade"] if e1 else None
         e2_grade = e2["grade"] if e2 else None
         path_rep  = e1["paths"][0] if e1 else e2["paths"][0]
+        is_i16    = (e1 or e2)["is_i16"]
 
-        within_conflict = (tail in within_e1_shas) or (tail in within_e2_shas)
-        # between conflict: sha appears in both experts with different grades
-        # We identify by checking grade mismatch (not by sha_tail alone, which
-        # was computed at audit time against a subset)
+        within_conflict  = (tail in within_e1_tails) or (tail in within_e2_tails)
         between_conflict = (e1_grade is not None and e2_grade is not None
                             and e1_grade != e2_grade)
 
-        entry_base = {"content_sha": sha, "sha_tail": tail, "path": path_rep}
+        base = {"content_sha": sha, "sha_tail": tail,
+                "path": path_rep, "is_i16": is_i16}
 
-        # Primary: both experts present, same grade, no within conflict
+        # Primary: both present, same grade, no within conflict
         if (not within_conflict and not between_conflict
                 and e1_grade is not None and e2_grade is not None):
-            primary.append({**entry_base, "grade": e1_grade, "set": "primary"})
+            primary.append({**base, "grade": e1_grade, "set": "primary"})
 
-        # E-I secondary: no within-e1 conflict; E-I must be present
-        if not (tail in within_e1_shas) and e1 is not None:
-            e1_secondary.append({**entry_base, "grade": e1_grade, "set": "e1_secondary"})
+        # E-I secondary: no within-E-I conflict, E-I must be present
+        if not (tail in within_e1_tails) and e1 is not None:
+            e1_secondary.append({**base, "grade": e1_grade, "set": "e1_secondary"})
 
-        # E-II secondary: no within-e2 conflict; E-II must be present
-        if not (tail in within_e2_shas) and e2 is not None:
-            e2_secondary.append({**entry_base, "grade": e2_grade, "set": "e2_secondary"})
+        # E-II secondary: no within-E-II conflict, E-II must be present
+        if not (tail in within_e2_tails) and e2 is not None:
+            e2_secondary.append({**base, "grade": e2_grade, "set": "e2_secondary"})
+
+    # SA-1: primary minus I;16 images
+    sa1 = [item for item in primary if not item["is_i16"]]
+
+    # SA-3: near-dup merged primary (single-linkage corr >= 0.98)
+    sa3 = _build_sa3(primary)
 
     return {
-        "primary": primary,
+        "primary":      primary,
         "e1_secondary": e1_secondary,
         "e2_secondary": e2_secondary,
+        "sa1":          sa1,
+        "sa3":          sa3,
     }
 
 
+def _is_i16_file(path: Path) -> bool:
+    """Check if the original file is 16-bit (I;16 mode)."""
+    import cv2
+    img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    return img is not None and img.dtype == np.uint16
+
+
+def _build_sa3(primary: list[dict]) -> list[dict]:
+    """SA-3: apply single-linkage near-dup merging at corr >= 0.98 on primary set.
+
+    Within each single-linkage group at the threshold:
+    - If all grades agree: keep one representative (lexicographically first path).
+    - If grades conflict: exclude the whole group.
+
+    Returns the deduplicated list of items.
+    """
+    import cv2
+    n = len(primary)
+    if n == 0:
+        return []
+
+    print(f"  SA-3: computing pairwise correlations for {n} primary images...")
+    # Load all images at a reduced size for speed
+    SIZE = 128  # thumbnail for correlation — coarser than audit but sufficient for SA-3 grouping
+    thumbs = []
+    for item in primary:
+        gray = load_as_uint8(Path(item["path"]))
+        import cv2 as cv2_
+        t = cv2_.resize(gray, (SIZE, SIZE), interpolation=cv2_.INTER_AREA).astype(np.float32)
+        thumbs.append(t.ravel())
+        sys.stdout.write(f"\r    Loading {len(thumbs)}/{n}")
+        sys.stdout.flush()
+    print()
+
+    thumbs_arr = np.stack(thumbs)  # n x (SIZE*SIZE)
+    # Normalise each row
+    mu  = thumbs_arr.mean(axis=1, keepdims=True)
+    std = thumbs_arr.std(axis=1, keepdims=True)
+    std[std < 1e-6] = 1e-6
+    thumbs_norm = (thumbs_arr - mu) / std
+
+    # Single-linkage clustering: union-find
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(x, y):
+        parent[find(x)] = find(y)
+
+    # Scan pairs in batches of 200 to avoid memory explosion
+    BATCH = 200
+    merged = 0
+    for i in range(0, n, BATCH):
+        batch = thumbs_norm[i:i + BATCH]            # batch x D
+        # correlations with all j > i (or all j != i in group)
+        corr = batch @ thumbs_norm.T / (SIZE * SIZE)  # batch x n
+        for bi, ci in enumerate(range(i, min(i + BATCH, n))):
+            for cj in range(ci + 1, n):
+                if corr[bi, cj] >= SA3_CORR_THRESHOLD:
+                    union(ci, cj)
+                    merged += 1
+        sys.stdout.write(f"\r    Pairs processed: {min(i+BATCH, n)}/{n}")
+        sys.stdout.flush()
+    print(f" ({merged} edges above threshold)")
+
+    # Build groups
+    from collections import defaultdict
+    groups: dict[int, list[int]] = defaultdict(list)
+    for idx in range(n):
+        groups[find(idx)].append(idx)
+
+    result = []
+    n_conflict_groups = 0
+    n_singleton = 0
+    n_merged_groups = 0
+    for root, members in groups.items():
+        grades = {primary[m]["grade"] for m in members}
+        if len(grades) > 1:
+            n_conflict_groups += 1
+            continue  # exclude conflicting groups
+        # Pick representative: member with lexicographically smallest path
+        rep = min(members, key=lambda m: primary[m]["path"])
+        item = dict(primary[rep])
+        item["sa3_group_size"] = len(members)
+        result.append(item)
+        if len(members) == 1:
+            n_singleton += 1
+        else:
+            n_merged_groups += 1
+
+    print(f"  SA-3: {len(groups)} groups → {len(result)} kept, "
+          f"{n_conflict_groups} conflicting groups excluded "
+          f"({n_merged_groups} merged groups, {n_singleton} singletons).")
+    return result
+
+
 # ---------------------------------------------------------------------------
-# Preprocessing preview (no model)
+# Preprocessing preview
 # ---------------------------------------------------------------------------
 
 def run_preview(n_per_grade: int = 5) -> None:
-    """Preprocess n_per_grade images per grade (primary set), save to outputs/figures/ext_preprocess/.
-
-    No model is used. Shows pad-black (primary) and centre-crop (SA-2) side by side.
-    """
     import cv2
-
     out_dir = PROJECT_ROOT / "outputs" / "figures" / "ext_preprocess"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Collect one representative path per grade from E-I
     grade_paths: dict[int, list[Path]] = {g: [] for g in range(5)}
     for grade_folder, grade in GRADE_FOLDER_MAP.items():
         folder = EXPERT_DIRS["e1"] / grade_folder
@@ -400,27 +492,20 @@ def run_preview(n_per_grade: int = 5) -> None:
 
     saved = []
     for grade in range(5):
-        paths = grade_paths[grade][:n_per_grade]
-        for idx, p in enumerate(paths):
-            gray = load_as_uint8(p)
+        for idx, p in enumerate(grade_paths[grade][:n_per_grade]):
+            gray    = load_as_uint8(p)
             padded  = pad_black_to_square(gray, 224)
             cropped = centre_crop_to_square(gray, 224)
-
-            # Compose: original | pad | crop
             orig_disp = cv2.resize(gray, (224, 224))
             orig_rgb  = np.stack([orig_disp] * 3, axis=2)
+            row_img   = np.concatenate([orig_rgb, padded, cropped], axis=1)
+            fname     = f"grade{grade}_sample{idx+1:02d}.png"
+            cv2.imwrite(str(out_dir / fname), cv2.cvtColor(row_img, cv2.COLOR_RGB2BGR))
+            saved.append(fname)
 
-            row_img = np.concatenate([orig_rgb, padded, cropped], axis=1)
-            fname   = f"grade{grade}_sample{idx+1:02d}.png"
-            out_path = out_dir / fname
-            cv2.imwrite(str(out_path), cv2.cvtColor(row_img, cv2.COLOR_RGB2BGR))
-            saved.append(str(out_path.relative_to(PROJECT_ROOT)))
-
-    print(f"\n[PREVIEW] Saved {len(saved)} preprocessed image comparisons to {out_dir}/")
-    print("  Columns: [original resized] | [pad-black 224×224] | [centre-crop 224×224]")
-    print("  No model was used.")
-    for s in saved:
-        print(f"    {s}")
+    print(f"\n[PREVIEW] {len(saved)} images → {out_dir}/")
+    print("  Columns: [original] | [pad-black 224×224] | [centre-crop 224×224]")
+    print("  No model used.")
 
 
 # ---------------------------------------------------------------------------
@@ -428,29 +513,21 @@ def run_preview(n_per_grade: int = 5) -> None:
 # ---------------------------------------------------------------------------
 
 def compute_metrics(
-    labels: "np.ndarray",
-    preds: "np.ndarray",
-    probs: "np.ndarray",
+    labels: np.ndarray,
+    preds: np.ndarray,
+    probs: np.ndarray,
     content_shas: list[str],
     n_bootstrap: int = 2000,
     rng_seed: int = 42,
 ) -> dict:
-    """Full metric suite with radiograph-level bootstrap CIs.
-
-    Bootstrap unit = radiograph (content SHA-256). No patient IDs.
-    Does NOT compare with main test-set numbers.
-    """
+    """Full metric suite with radiograph-level bootstrap CIs (by content SHA)."""
     from sklearn import metrics as skm
 
-    def _metrics_point(y_true, y_pred, y_prob):
-        n_cls = 5
+    def _point(y_true, y_pred, y_prob):
         per_class_recall = {}
-        for c in range(n_cls):
+        for c in range(5):
             mask = y_true == c
-            if mask.sum() == 0:
-                per_class_recall[c] = None
-            else:
-                per_class_recall[c] = float((y_pred[mask] == c).mean())
+            per_class_recall[c] = float((y_pred[mask] == c).mean()) if mask.sum() > 0 else None
 
         bal_acc  = float(skm.balanced_accuracy_score(y_true, y_pred))
         macro_f1 = float(skm.f1_score(y_true, y_pred, average="macro", zero_division=0))
@@ -458,37 +535,36 @@ def compute_metrics(
         mae      = float(np.abs(y_true - y_pred).mean())
         within1  = float((np.abs(y_true - y_pred) <= 1).mean())
 
-        # Early-OA: KL0 vs KL1 (binary)
+        # KL0 vs KL1
         mask01 = (y_true == 0) | (y_true == 1)
         if mask01.sum() >= 2 and len(np.unique(y_true[mask01])) >= 2:
-            y01_true = y_true[mask01]
-            y01_pred = (y_pred[mask01] >= 1).astype(int)  # pred ≥1 → positive
-            y01_prob = y_prob[mask01, 1]  # P(KL1)
-            tn, fp, fn, tp = skm.confusion_matrix(y01_true, y01_pred, labels=[0, 1]).ravel()
+            y01_t = y_true[mask01]
+            y01_p = (y_pred[mask01] >= 1).astype(int)
+            y01_pr = y_prob[mask01, 1]
+            tn, fp, fn, tp = skm.confusion_matrix(y01_t, y01_p, labels=[0, 1]).ravel()
             sens01 = tp / (tp + fn) if (tp + fn) > 0 else float("nan")
             spec01 = tn / (tn + fp) if (tn + fp) > 0 else float("nan")
             try:
-                auc01 = float(skm.roc_auc_score(y01_true, y01_prob))
+                auc01 = float(skm.roc_auc_score(y01_t, y01_pr))
             except ValueError:
                 auc01 = float("nan")
         else:
             sens01 = spec01 = auc01 = float("nan")
 
-        # Early-OA: KL0/1 vs KL2+ (binary)
-        mask_early = y_true <= 1
-        y_binary = (y_true >= 2).astype(int)
-        y_binary_pred = (y_pred >= 2).astype(int)
-        y_prob_2plus = y_prob[:, 2:].sum(axis=1)
-        if len(np.unique(y_binary)) >= 2:
-            tn2, fp2, fn2, tp2 = skm.confusion_matrix(y_binary, y_binary_pred).ravel()
-            sens_2plus = tp2 / (tp2 + fn2) if (tp2 + fn2) > 0 else float("nan")
-            spec_2plus = tn2 / (tn2 + fp2) if (tn2 + fp2) > 0 else float("nan")
+        # KL0/1 vs KL2+
+        y_bin     = (y_true >= 2).astype(int)
+        y_bin_p   = (y_pred >= 2).astype(int)
+        y_prob_2p = y_prob[:, 2:].sum(axis=1)
+        if len(np.unique(y_bin)) >= 2:
+            tn2, fp2, fn2, tp2 = skm.confusion_matrix(y_bin, y_bin_p).ravel()
+            sens2p = tp2 / (tp2 + fn2) if (tp2 + fn2) > 0 else float("nan")
+            spec2p = tn2 / (tn2 + fp2) if (tn2 + fp2) > 0 else float("nan")
             try:
-                auc_2plus = float(skm.roc_auc_score(y_binary, y_prob_2plus))
+                auc2p = float(skm.roc_auc_score(y_bin, y_prob_2p))
             except ValueError:
-                auc_2plus = float("nan")
+                auc2p = float("nan")
         else:
-            sens_2plus = spec_2plus = auc_2plus = float("nan")
+            sens2p = spec2p = auc2p = float("nan")
 
         return {
             "per_class_recall": per_class_recall,
@@ -497,59 +573,53 @@ def compute_metrics(
             "qwk": qwk,
             "mae": mae,
             "within_one_accuracy": within1,
-            "early_oa_kl0v1": {"sensitivity": sens01, "specificity": spec01, "auc": auc01},
-            "early_oa_kl01v2plus": {
-                "sensitivity": sens_2plus,
-                "specificity": spec_2plus,
-                "auc": auc_2plus,
-            },
+            "early_oa_kl0v1":    {"sensitivity": sens01, "specificity": spec01, "auc": auc01},
+            "early_oa_kl01v2p":  {"sensitivity": sens2p, "specificity": spec2p, "auc": auc2p},
         }
 
-    # Point estimates
-    point = _metrics_point(labels, preds, probs)
+    point = _point(labels, preds, probs)
 
-    # Bootstrap (by radiograph SHA)
-    unique_shas = list(dict.fromkeys(content_shas))  # deduplicated, ordered
-    sha_to_indices: dict[str, list[int]] = {}
+    # Bootstrap by radiograph SHA
+    unique_shas  = list(dict.fromkeys(content_shas))
+    sha_to_idx: dict[str, list[int]] = {}
     for i, s in enumerate(content_shas):
-        sha_to_indices.setdefault(s, []).append(i)
+        sha_to_idx.setdefault(s, []).append(i)
 
     rng = np.random.default_rng(rng_seed)
-    boot_metrics = {k: [] for k in [
+    boot: dict[str, list] = {k: [] for k in [
         "balanced_accuracy", "macro_f1", "qwk", "mae", "within_one_accuracy"
     ]}
-
     for _ in range(n_bootstrap):
-        sampled_shas = rng.choice(unique_shas, size=len(unique_shas), replace=True)
-        idx = []
-        for s in sampled_shas:
-            idx.extend(sha_to_indices[s])
-        idx = np.array(idx)
-        m = _metrics_point(labels[idx], preds[idx], probs[idx])
-        for k in boot_metrics:
+        samp = rng.choice(unique_shas, size=len(unique_shas), replace=True)
+        idx  = np.array([j for s in samp for j in sha_to_idx[s]])
+        m    = _point(labels[idx], preds[idx], probs[idx])
+        for k in boot:
             v = m[k]
             if isinstance(v, float) and not np.isnan(v):
-                boot_metrics[k].append(v)
+                boot[k].append(v)
 
     cis = {}
-    for k, vals in boot_metrics.items():
+    for k, vals in boot.items():
         if vals:
             lo, hi = np.percentile(vals, [2.5, 97.5])
             cis[k] = {"lo": float(lo), "hi": float(hi)}
         else:
             cis[k] = {"lo": None, "hi": None}
 
-    return {"point": point, "bootstrap_95ci": cis,
-            "n_bootstrap": n_bootstrap, "bootstrap_seed": rng_seed,
-            "bootstrap_unit": "radiograph_content_sha256",
-            "note": "No patient IDs; CIs may be too narrow."}
+    return {
+        "point": point,
+        "bootstrap_95ci": cis,
+        "n_bootstrap": n_bootstrap,
+        "bootstrap_seed": rng_seed,
+        "bootstrap_unit": "radiograph_content_sha256",
+        "note": "No patient IDs; CIs may be too narrow.",
+    }
 
 
 # ---------------------------------------------------------------------------
 # Model inference
 # ---------------------------------------------------------------------------
 
-@torch.no_grad() if False else lambda f: f  # type: ignore[misc]
 def collect_logits_external(
     model,
     items: list[dict],
@@ -557,11 +627,14 @@ def collect_logits_external(
     preprocess_fn,
     batch_size: int = 32,
     amp_enabled: bool = True,
-) -> tuple["np.ndarray", "np.ndarray", list[str]]:
+) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Run model on external items. Returns (logits, labels, content_shas)."""
     import torch
     all_logits, all_labels, all_shas = [], [], []
 
+    # Disable AMP on CPU: PyTorch 2.x autocast on CPU emits bfloat16
+    # which cannot be converted to numpy directly.
+    _amp = amp_enabled and device.type == "cuda"
     for start in range(0, len(items), batch_size):
         batch_items = items[start:start + batch_size]
         tensors = []
@@ -571,14 +644,15 @@ def collect_logits_external(
             tensors.append(to_tensor(rgb))
 
         batch_t = torch.tensor(np.stack(tensors)).to(device)
-        with torch.autocast(device_type=device.type, enabled=amp_enabled):
-            logits = model(batch_t)
-        all_logits.append(logits.cpu().numpy())
+        with torch.no_grad():
+            with torch.autocast(device_type=device.type, enabled=_amp):
+                logits = model(batch_t)
+        all_logits.append(logits.float().cpu().numpy())
         all_labels.extend(item["grade"] for item in batch_items)
         all_shas.extend(item["content_sha"] for item in batch_items)
 
         done = min(start + batch_size, len(items))
-        print(f"\r  Inference: {done}/{len(items)}", end="", flush=True)
+        print(f"\r    {done}/{len(items)}", end="", flush=True)
 
     print()
     return (
@@ -595,214 +669,84 @@ def collect_logits_external(
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--tag", help="Run tag (e.g. densenet121_base_s42).")
-    p.add_argument("--ensemble", action="store_true", help="Evaluate the ensemble.")
-    p.add_argument(
-        "--confirm-external", action="store_true",
-        help="Required to run model inference on external data.",
-    )
-    p.add_argument(
-        "--dry-run-val", action="store_true",
-        help="Run on VALIDATION set (data/raw/val) to test code path; no external data.",
-    )
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--tag", help="Single run tag (e.g. densenet121_base_s42).")
+    g.add_argument("--ensemble", action="store_true", help="Evaluate the ensemble.")
+    g.add_argument("--all-candidates", action="store_true",
+                   help="Evaluate all 9 frozen candidates and the ensemble.")
+    p.add_argument("--confirm-external", action="store_true",
+                   help="Required to run model inference on external data.")
+    p.add_argument("--dry-run-val", action="store_true",
+                   help="Run on validation data to test code path; no external data.")
     p.add_argument("--preview", action="store_true",
                    help="Preprocess 5 images per grade and save; no model.")
     p.add_argument("--batch-size", type=int, default=32)
     return p.parse_args()
 
 
-def main():
-    args = parse_args()
-
-    # ── Preview mode (no model, always safe) ──────────────────────────────
-    if args.preview:
-        print("[PREVIEW] Preprocessing preview — no model used.")
-        run_preview(n_per_grade=5)
-        return
-
-    # ── Validation dry-run (safe, tests code path) ────────────────────────
-    if args.dry_run_val:
-        if not (args.tag or args.ensemble):
-            print("[ERROR] --dry-run-val requires --tag or --ensemble.")
-            sys.exit(1)
-        print("[DRY-RUN] Running on VALIDATION data (data/raw/val) — no external data touched.")
-        import torch
-        sys.path.insert(0, str(PROJECT_ROOT))
-        from src.datasets import get_dataloaders
-        from src.models import create_model
-        from src.train import get_git_commit as _gc
-
-        tags = list(FROZEN_HASHES.keys()) if args.ensemble else [args.tag]
-        for tag in tags:
-            verify_checkpoint(tag)
-
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        config_path = PROJECT_ROOT / "configs" / "base.yaml"
-        import yaml
-        with open(config_path) as f:
-            cfg = yaml.safe_load(f)
-
-        _, val_loader, _ = get_dataloaders(cfg, data_root=str(PROJECT_ROOT / "data" / "raw"))
-
-        all_tag_logits = []
-        for tag in tags:
-            verify_checkpoint(tag)
-            model = create_model(cfg)
-            ckpt = torch.load(RUNS_DIR / tag / "best.pt", map_location=device)
-            model.load_state_dict(ckpt["model_state_dict"] if "model_state_dict" in ckpt else ckpt)
-            model.to(device).eval()
-            # collect
-            logits_list, labels_list, fnames_list = [], [], []
-            with torch.no_grad():
-                for batch in val_loader:
-                    imgs = batch["image"].to(device)
-                    with torch.autocast(device_type=device.type, enabled=True):
-                        out = model(imgs)
-                    logits_list.append(out.cpu().numpy())
-                    labels_list.append(batch["label"].numpy())
-                    fnames_list.extend([Path(pp).name for pp in batch.get("path", [""] * len(batch["label"]))])
-            logits = np.concatenate(logits_list).astype(np.float32)
-            labels = np.concatenate(labels_list)
-            T = load_temperature(tag)
-            all_tag_logits.append(logits / T)
-            print(f"  [{tag}] logits shape: {logits.shape}, T={T:.4f}")
-
-        avg_logits = np.mean(all_tag_logits, axis=0)
-        from scipy.special import softmax as sp_softmax
-        probs = sp_softmax(avg_logits, axis=1)
-        preds = probs.argmax(axis=1)
-        # Use filename stems as bootstrap unit (no patient IDs in val)
-        content_shas = fnames_list  # just use filenames as proxy unit
-        m = compute_metrics(labels, preds, probs, content_shas, n_bootstrap=200)
-        print(f"\n[DRY-RUN] Val balanced_acc={m['point']['balanced_accuracy']:.4f}  "
-              f"macro_F1={m['point']['macro_f1']:.4f}  QWK={m['point']['qwk']:.4f}")
-        print("  Code path test passed.")
-        return
-
-    # ── External evaluation (requires --confirm-external) ─────────────────
-    if not args.confirm_external:
-        print(
-            "[SAFE MODE] No --confirm-external flag given.\n"
-            "  Use --preview to see preprocessed images.\n"
-            "  Use --dry-run-val to test code path on validation data.\n"
-            "  Use --confirm-external only after user approval."
-        )
-        sys.exit(0)
-
-    if not (args.tag or args.ensemble):
-        print("[ERROR] --confirm-external requires --tag or --ensemble.")
-        sys.exit(1)
-
-    # Safety checks
-    print("[CHECK] Working tree...")
-    assert_working_tree_clean()
-    print("  [OK] Clean.")
-
-    print("[CHECK] Manifest SHA-256...")
-    verify_manifest()
-
-    tags = list(FROZEN_HASHES.keys()) if args.ensemble else [args.tag]
-    print(f"[CHECK] Checkpoint hashes ({len(tags)} models)...")
-    for tag in tags:
-        verify_checkpoint(tag)
-        print(f"  [OK] {tag}")
-
-    commit = get_git_commit()
-    ts = datetime.now(timezone.utc).isoformat()
-
-    # Load audit and build evaluation sets
-    print("[SETS] Building evaluation sets from audit_v6_summary.json...")
-    if not AUDIT_JSON.exists():
-        print(f"[ERROR] Audit JSON not found: {AUDIT_JSON}\n  Run scripts/audit_external_v6.py first.")
-        sys.exit(1)
-    audit = json.loads(AUDIT_JSON.read_text())
-    sets = build_evaluation_sets(audit)
-    primary      = sets["primary"]
-    e1_secondary = sets["e1_secondary"]
-    e2_secondary = sets["e2_secondary"]
-    print(f"  primary={len(primary)}, e1_sec={len(e1_secondary)}, e2_sec={len(e2_secondary)}")
-
-    # Check no-overwrite for all output files before starting inference
-    out_base = RESULTS_EXT_DIR / ("ensemble" if args.ensemble else args.tag)
-    out_base.mkdir(parents=True, exist_ok=True)
-    for set_name in ["primary", "e1_secondary", "e2_secondary", "sa2"]:
-        refuse_overwrite(out_base / f"{set_name}.json")
-
-    # Import torch/model here (after all safety checks)
+def _run_single_or_ensemble(
+    tags: list[str],
+    is_ensemble: bool,
+    all_sets: dict[str, list[dict]],
+    device,
+    batch_size: int,
+    out_base: Path,
+    commit: str,
+    ts: str,
+) -> None:
     import torch
-    sys.path.insert(0, str(PROJECT_ROOT))
-    from src.models import create_model
     import yaml
-    with open(PROJECT_ROOT / "configs" / "base.yaml") as f:
-        cfg = yaml.safe_load(f)
     from scipy.special import softmax as sp_softmax
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[DEVICE] {device}")
+    sys.path.insert(0, str(PROJECT_ROOT))
+    from src.models import create_model
 
-    # Load models and collect logits
-    all_tag_logits_primary: list[np.ndarray] = []
-    all_tag_logits_e1: list[np.ndarray] = []
-    all_tag_logits_e2: list[np.ndarray] = []
-    all_tag_logits_sa2: list[np.ndarray] = []
-
+    # Load all models (each with its own run-dir config)
+    models_T = []
     for tag in tags:
-        model = create_model(cfg)
-        ckpt = torch.load(RUNS_DIR / tag / "best.pt", map_location=device)
+        verify_checkpoint(tag)
+        tag_cfg = yaml.safe_load((RUNS_DIR / tag / "config.yaml").read_text())
+        model = create_model(tag_cfg)
+        ckpt  = torch.load(RUNS_DIR / tag / "best.pt", map_location=device)
         state = ckpt.get("model_state_dict", ckpt)
         model.load_state_dict(state)
         model.to(device).eval()
         T = load_temperature(tag)
+        models_T.append((model, T))
 
-        with torch.no_grad():
-            # Primary + e1/e2 secondary use pad-black
-            print(f"  [{tag}] Primary inference ({len(primary)} items)...")
-            logits_p, labels_p, shas_p = collect_logits_external(
-                model, primary, device, pad_black_to_square, args.batch_size
+    T_ens = load_ensemble_temperature() if is_ensemble else 1.0
+
+    def _infer_set(set_name: str, items: list[dict], preprocess_fn) -> None:
+        if not items:
+            print(f"  [{set_name}] empty — skipped.")
+            return
+        out_path = out_base / f"{set_name}.json"
+        refuse_overwrite(out_path)
+        print(f"  [{set_name}] n={len(items)}")
+
+        all_scaled_logits = []
+        for model, T in models_T:
+            logits, labels, shas = collect_logits_external(
+                model, items, device, preprocess_fn, batch_size
             )
-            all_tag_logits_primary.append(logits_p / T)
+            all_scaled_logits.append(logits / T)
 
-            print(f"  [{tag}] E-I secondary ({len(e1_secondary)} items)...")
-            logits_e1, labels_e1, shas_e1 = collect_logits_external(
-                model, e1_secondary, device, pad_black_to_square, args.batch_size
-            )
-            all_tag_logits_e1.append(logits_e1 / T)
-
-            print(f"  [{tag}] E-II secondary ({len(e2_secondary)} items)...")
-            logits_e2, labels_e2, shas_e2 = collect_logits_external(
-                model, e2_secondary, device, pad_black_to_square, args.batch_size
-            )
-            all_tag_logits_e2.append(logits_e2 / T)
-
-            # SA-2: centre-crop on primary
-            print(f"  [{tag}] SA-2 centre-crop ({len(primary)} items)...")
-            logits_sa2, _, shas_sa2 = collect_logits_external(
-                model, primary, device, centre_crop_to_square, args.batch_size
-            )
-            all_tag_logits_sa2.append(logits_sa2 / T)
-
-    # Average logits (ensemble or single-model)
-    def _avg(logit_list):
-        return np.mean(logit_list, axis=0)
-
-    # Temperature for ensemble
-    if args.ensemble:
-        T_ens = load_ensemble_temperature()
-    else:
-        T_ens = 1.0  # already divided by per-model T above
-
-    def _eval_set(avg_logits, labels_arr, shas_list, set_name):
-        probs = sp_softmax(avg_logits * T_ens if args.ensemble else avg_logits, axis=1)
+        avg = np.mean(all_scaled_logits, axis=0)
+        if is_ensemble:
+            avg = avg / T_ens  # additional ensemble temperature
+        probs = sp_softmax(avg, axis=1)
         preds = probs.argmax(axis=1)
-        m = compute_metrics(labels_arr, preds, probs, shas_list)
+
+        m = compute_metrics(labels, preds, probs, shas)
         result = {
             "set_name": set_name,
-            "n": len(labels_arr),
+            "n": len(items),
             "commit": commit,
             "timestamp_utc": ts,
             "manifest_sha256": MANIFEST_SHA256,
             "manifest_freeze": MANIFEST_FREEZE_TS,
             "tags": tags,
+            "is_ensemble": is_ensemble,
             "metrics": m,
             "protocol_version": "v6",
             "note": (
@@ -811,26 +755,180 @@ def main():
                 "(different dataset, preprocessing, class distribution)."
             ),
         }
-        out_path = out_base / f"{set_name}.json"
-        refuse_overwrite(out_path)
         out_path.write_text(json.dumps(result, indent=2))
-        print(f"  Saved: {out_path.relative_to(PROJECT_ROOT)}")
         print(f"    bal_acc={m['point']['balanced_accuracy']:.4f}  "
-              f"macro_F1={m['point']['macro_f1']:.4f}  QWK={m['point']['qwk']:.4f}")
+              f"macro_F1={m['point']['macro_f1']:.4f}  QWK={m['point']['qwk']:.4f}  "
+              f"→ {out_path.relative_to(PROJECT_ROOT)}")
 
-    print("\n[RESULTS]")
-    _eval_set(_avg(all_tag_logits_primary), np.array([x["grade"] for x in primary]),
-              shas_p, "primary")
-    _eval_set(_avg(all_tag_logits_e1), np.array([x["grade"] for x in e1_secondary]),
-              shas_e1, "e1_secondary")
-    _eval_set(_avg(all_tag_logits_e2), np.array([x["grade"] for x in e2_secondary]),
-              shas_e2, "e2_secondary")
-    _eval_set(_avg(all_tag_logits_sa2), np.array([x["grade"] for x in primary]),
-              shas_sa2, "sa2")
+    # Evaluate all sets
+    _infer_set("primary",      all_sets["primary"],      pad_black_to_square)
+    _infer_set("e1_secondary", all_sets["e1_secondary"], pad_black_to_square)
+    _infer_set("e2_secondary", all_sets["e2_secondary"], pad_black_to_square)
+    _infer_set("sa1",          all_sets["sa1"],          pad_black_to_square)
+    _infer_set("sa2",          all_sets["primary"],      centre_crop_to_square)
+    _infer_set("sa3",          all_sets["sa3"],          pad_black_to_square)
+
+
+def main():
+    args = parse_args()
+
+    if args.preview:
+        print("[PREVIEW] Preprocessing preview — no model used.")
+        run_preview(n_per_grade=5)
+        return
+
+    if args.dry_run_val:
+        _do_dry_run_val(args)
+        return
+
+    if not args.confirm_external:
+        print(
+            "[SAFE MODE] No --confirm-external flag given.\n"
+            "  --preview        : see preprocessed images (no model)\n"
+            "  --dry-run-val    : test code path on validation data\n"
+            "  --confirm-external: run on external data (user approval required)"
+        )
+        sys.exit(0)
+
+    # ── External evaluation ───────────────────────────────────────────────
+    if not (args.tag or args.ensemble or args.all_candidates):
+        print("[ERROR] Specify --tag, --ensemble, or --all-candidates.")
+        sys.exit(1)
+
+    tags = (ALL_CANDIDATE_TAGS if args.all_candidates
+            else ALL_CANDIDATE_TAGS if args.ensemble
+            else [args.tag])
+    is_ensemble = args.ensemble or args.all_candidates
+
+    print("[CHECK] Working tree...")
+    assert_working_tree_clean()
+    print("  [OK] Clean.")
+    print("[CHECK] Manifest...")
+    verify_manifest()
+    print(f"[CHECK] {len(tags)} checkpoint hash(es)...")
+    for tag in tags:
+        verify_checkpoint(tag)
+        print(f"  [OK] {tag}")
+
+    commit = get_git_commit()
+    ts = datetime.now(timezone.utc).isoformat()
+
+    print("[SETS] Building evaluation sets (this hashes all 3 300 images)...")
+    if not AUDIT_JSON.exists():
+        print(f"[ERROR] Audit JSON not found: {AUDIT_JSON}")
+        sys.exit(1)
+    audit = json.loads(AUDIT_JSON.read_text())
+    all_sets = build_evaluation_sets(audit)
+    for name, items in all_sets.items():
+        print(f"  {name}: {len(items)}")
+
+    # Determine output directory
+    if args.all_candidates:
+        out_label = "all_candidates"
+    elif args.ensemble:
+        out_label = "ensemble"
+    else:
+        out_label = args.tag
+    out_base = RESULTS_EXT_DIR / out_label
+    out_base.mkdir(parents=True, exist_ok=True)
+
+    # Pre-flight: check no-overwrite for all 6 result files
+    for name in ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]:
+        out_path = out_base / f"{name}.json"
+        if out_path.exists():
+            print(f"[ERROR] {out_path.relative_to(PROJECT_ROOT)} already exists.")
+            sys.exit(1)
+
+    import torch
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"[DEVICE] {device}")
+
+    _run_single_or_ensemble(
+        tags=tags,
+        is_ensemble=is_ensemble,
+        all_sets=all_sets,
+        device=device,
+        batch_size=args.batch_size,
+        out_base=out_base,
+        commit=commit,
+        ts=ts,
+    )
 
     print("\n[DONE] External evaluation complete.")
-    print("  Results are in:", out_base.relative_to(PROJECT_ROOT))
+    print(f"  Results: {out_base.relative_to(PROJECT_ROOT)}/")
     print("  DISCLAIMER: Research prototype. NOT a diagnostic tool.")
+
+
+def _do_dry_run_val(args) -> None:
+    """Validation dry-run: tests the full code path without touching external data."""
+    import torch
+    import yaml
+    from scipy.special import softmax as sp_softmax
+
+    sys.path.insert(0, str(PROJECT_ROOT))
+    from src.datasets import get_dataloaders
+    from src.models import create_model
+
+    if not (args.tag or args.ensemble or args.all_candidates):
+        print("[ERROR] --dry-run-val requires --tag, --ensemble, or --all-candidates.")
+        sys.exit(1)
+
+    tags = (ALL_CANDIDATE_TAGS if (args.ensemble or args.all_candidates) else [args.tag])
+    print(f"[DRY-RUN-VAL] Tags: {tags}")
+
+    for tag in tags:
+        verify_checkpoint(tag)
+
+    # Use first tag's config for dataloading; all share the same data setup
+    first_cfg = yaml.safe_load((RUNS_DIR / tags[0] / "config.yaml").read_text())
+    loaders   = get_dataloaders(first_cfg)
+    val_loader = loaders["val"]
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"[DEVICE] {device}")
+
+    all_scaled = []
+    for tag in tags:
+        tag_cfg = yaml.safe_load((RUNS_DIR / tag / "config.yaml").read_text())
+        model = create_model(tag_cfg)
+        ckpt  = torch.load(RUNS_DIR / tag / "best.pt", map_location=device)
+        state = ckpt.get("model_state_dict", ckpt)
+        model.load_state_dict(state)
+        model.to(device).eval()
+        T = load_temperature(tag)
+
+        logits_list, labels_list, fnames_list = [], [], []
+        with torch.no_grad():
+            for batch in val_loader:
+                imgs = batch["image"].to(device)
+                _amp_dv = device.type == "cuda"
+                with torch.autocast(device_type=device.type, enabled=_amp_dv):
+                    out = model(imgs)
+                logits_list.append(out.float().cpu().numpy())
+                labels_list.append(batch["label"].numpy())
+                fnames_list.extend(
+                    Path(pp).name for pp in batch.get("path", [""] * len(batch["label"]))
+                )
+
+        logits = np.concatenate(logits_list).astype(np.float32)
+        labels = np.concatenate(labels_list)
+        all_scaled.append(logits / T)
+        print(f"  [{tag}] logits {logits.shape}, T={T:.4f}")
+
+    avg = np.mean(all_scaled, axis=0)
+    probs = sp_softmax(avg, axis=1)
+    preds = probs.argmax(axis=1)
+
+    # Quick metrics (no bootstrap for speed)
+    from sklearn import metrics as skm
+    bal_acc  = skm.balanced_accuracy_score(labels, preds)
+    macro_f1 = skm.f1_score(labels, preds, average="macro", zero_division=0)
+    qwk      = skm.cohen_kappa_score(labels, preds, weights="quadratic")
+    print(f"\n[DRY-RUN-VAL] n={len(labels)}  "
+          f"bal_acc={bal_acc:.4f}  macro_F1={macro_f1:.4f}  QWK={qwk:.4f}")
+    per_cls = skm.recall_score(labels, preds, average=None, zero_division=0)
+    for c, r in enumerate(per_cls):
+        print(f"  KL{c} recall: {r:.4f}")
+    print("[DRY-RUN-VAL] Code path OK. No external data was used.")
 
 
 if __name__ == "__main__":
