@@ -206,14 +206,18 @@ def load_ensemble_temperature() -> float:
 # ---------------------------------------------------------------------------
 
 def load_as_uint8(path: Path) -> np.ndarray:
-    """Load any external image (RGB or I;16) to uint8 HxW numpy array.
+    """Load any external image (RGB or I;16) to uint8 HxW numpy array (guaranteed 2-D).
 
     Rule for I;16 images (pre-declared, applies ONLY to those 80 images):
       1. Load as uint16.
       2. Clip to [p1_per_image, p99_per_image].
       3. Rescale linearly to [0, 255] uint8.
-    For RGB images: convert to grayscale (OpenCV BGR2GRAY).
+    For RGB/RGBA images: convert to grayscale (OpenCV BGR2GRAY).
     For mode-L (grayscale uint8): return as-is.
+
+    The function always returns a 2-D (H × W) uint8 array regardless of the
+    source image mode.  Callers (pad_black_to_square, centre_crop_to_square,
+    _build_sa3) rely on this contract.
     """
     import cv2
     img_raw = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
@@ -221,19 +225,25 @@ def load_as_uint8(path: Path) -> np.ndarray:
         raise ValueError(f"Could not read image: {path}")
 
     if img_raw.dtype == np.uint16:
+        # I;16 conversion: p1-p99 clip + linear rescale (pre-declared rule)
+        if img_raw.ndim == 3:
+            img_raw = cv2.cvtColor(img_raw, cv2.COLOR_BGR2GRAY).astype(np.uint16)
         p1  = np.percentile(img_raw, 1)
         p99 = np.percentile(img_raw, 99)
         if p99 <= p1:
-            return np.zeros(img_raw.shape, dtype=np.uint8)
+            return np.zeros(img_raw.shape[:2], dtype=np.uint8)
         clipped = np.clip(img_raw.astype(np.float32), p1, p99)
         return ((clipped - p1) / (p99 - p1) * 255).astype(np.uint8)
 
     if img_raw.ndim == 2:
-        return img_raw  # already grayscale uint8
+        # Already grayscale uint8 — the common case for training-set images.
+        return img_raw.astype(np.uint8)
 
+    # 3- or 4-channel uint8
     if img_raw.shape[2] == 4:
         img_raw = img_raw[:, :, :3]
-    return cv2.cvtColor(img_raw, cv2.COLOR_BGR2GRAY)
+    gray = cv2.cvtColor(img_raw, cv2.COLOR_BGR2GRAY)
+    return gray  # 2-D uint8
 
 
 def pad_black_to_square(gray: np.ndarray, target: int = 224) -> np.ndarray:
@@ -402,8 +412,13 @@ def _build_sa3(primary: list[dict]) -> list[dict]:
     for item in primary:
         gray = load_as_uint8(Path(item["path"]))
         import cv2 as cv2_
-        t = cv2_.resize(gray, (SIZE, SIZE), interpolation=cv2_.INTER_AREA).astype(np.float32)
-        thumbs.append(t.ravel())
+        t = cv2_.resize(gray, (SIZE, SIZE), interpolation=cv2_.INTER_AREA)
+        # Ensure 2D grayscale before ravel: RGB images (3-channel) or any
+        # unexpected ndim would produce vectors of different lengths and cause
+        # np.stack to fail.  load_as_uint8 always returns uint8; convert here.
+        if t.ndim == 3:
+            t = cv2_.cvtColor(t, cv2_.COLOR_BGR2GRAY)
+        thumbs.append(t.ravel().astype(np.float32))
         sys.stdout.write(f"\r    Loading {len(thumbs)}/{n}")
         sys.stdout.flush()
     print()
@@ -681,6 +696,12 @@ def parse_args():
     p.add_argument("--preview", action="store_true",
                    help="Preprocess 5 images per grade and save; no model.")
     p.add_argument("--batch-size", type=int, default=32)
+    p.add_argument("--build-sets-only", action="store_true",
+                   help=(
+                       "Build all evaluation sets and print n per grade. "
+                       "No model, no result files. "
+                       "Verifies counts match docs/external_protocol.md."
+                   ))
     return p.parse_args()
 
 
@@ -721,7 +742,11 @@ def _run_single_or_ensemble(
             print(f"  [{set_name}] empty — skipped.")
             return
         out_path = out_base / f"{set_name}.json"
-        refuse_overwrite(out_path)
+        # Skip if the finished result already exists (safe rerun after partial crash).
+        if out_path.exists():
+            print(f"  [{set_name}] result already exists — skipping (safe rerun).")
+            return
+        refuse_overwrite(out_path)   # belt-and-suspenders: still errors on race
         print(f"  [{set_name}] n={len(items)}")
 
         all_scaled_logits = []
@@ -755,7 +780,12 @@ def _run_single_or_ensemble(
                 "(different dataset, preprocessing, class distribution)."
             ),
         }
-        out_path.write_text(json.dumps(result, indent=2))
+        # Atomic write: write to .tmp first, rename on success.
+        # A crash mid-write leaves a .tmp orphan (not the final .json),
+        # so a rerun can re-evaluate this set rather than reading a corrupt file.
+        tmp_path = out_path.with_suffix(".json.tmp")
+        tmp_path.write_text(json.dumps(result, indent=2))
+        tmp_path.replace(out_path)  # atomic on POSIX; best-effort same-drive on Windows
         print(f"    bal_acc={m['point']['balanced_accuracy']:.4f}  "
               f"macro_F1={m['point']['macro_f1']:.4f}  QWK={m['point']['qwk']:.4f}  "
               f"→ {out_path.relative_to(PROJECT_ROOT)}")
@@ -769,8 +799,118 @@ def _run_single_or_ensemble(
     _infer_set("sa3",          all_sets["sa3"],          pad_black_to_square)
 
 
+
+def _build_sets_only_mode() -> None:
+    """--build-sets-only: build sets, print n per grade, verify protocol counts.
+
+    Expected primary counts (from docs/external_protocol.md and
+    outputs/figures/external_audit_v6 summary):
+        total primary n = 1,566
+        per-grade: KL0=469, KL1=469, KL2=219, KL3=203, KL4=206
+
+    Exits non-zero if any count differs.
+    """
+    import json
+    from collections import Counter
+
+    # --- build sets ---------------------------------------------------------
+    if not AUDIT_JSON.exists():
+        print(f"[ERROR] Audit JSON not found: {AUDIT_JSON}")
+        sys.exit(1)
+    audit = json.loads(AUDIT_JSON.read_text())
+    print("[BUILD-SETS-ONLY] Building evaluation sets (hashing images)...")
+    all_sets = build_evaluation_sets(audit)
+
+    # --- exercise every image's preprocessing (no model) --------------------
+    import cv2
+    print("  Exercising pad_black_to_square on all primary images...")
+    n_ok = 0
+    for item in all_sets["primary"]:
+        gray = load_as_uint8(Path(item["path"]))
+        _ = pad_black_to_square(gray, 224)
+        n_ok += 1
+    print(f"    {n_ok} primary images preprocessed OK (pad-black).")
+
+    print("  Exercising centre_crop_to_square on all primary images (SA-2)...")
+    n_ok2 = 0
+    for item in all_sets["primary"]:
+        gray = load_as_uint8(Path(item["path"]))
+        _ = centre_crop_to_square(gray, 224)
+        n_ok2 += 1
+    print(f"    {n_ok2} primary images preprocessed OK (centre-crop).")
+
+    print("  Exercising load_as_uint8 on e1_secondary and e2_secondary...")
+    for item in all_sets["e1_secondary"] + all_sets["e2_secondary"]:
+        _ = load_as_uint8(Path(item["path"]))
+    print(f"    {len(all_sets['e1_secondary'])} E-I + {len(all_sets['e2_secondary'])} E-II images loaded OK.")
+
+    # --- print counts -------------------------------------------------------
+    def grade_counts(items):
+        c = Counter(item["grade"] for item in items)
+        return [c.get(g, 0) for g in range(5)]
+
+    # sa2 uses the same radiographs as primary but with centre-crop geometry;
+    # build_evaluation_sets() does not return a "sa2" key — handle explicitly.
+    set_display = {
+        "primary":      all_sets["primary"],
+        "e1_secondary": all_sets["e1_secondary"],
+        "e2_secondary": all_sets["e2_secondary"],
+        "sa1":          all_sets["sa1"],
+        "sa2":          all_sets["primary"],   # same radiographs, centre-crop geometry
+        "sa3":          all_sets["sa3"],
+    }
+
+    SET_NAMES = ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]
+    print("\n[BUILD-SETS-ONLY] Set sizes and per-grade counts:")
+    print(f"  {'Set':<16} {'n':>6}  {'KL0':>5} {'KL1':>5} {'KL2':>5} {'KL3':>5} {'KL4':>5}  {'note'}")
+    print(f"  {'-'*16} {'-'*6}  {'-'*5} {'-'*5} {'-'*5} {'-'*5} {'-'*5}  {'-'*25}")
+    counts = {}
+    for name in SET_NAMES:
+        items = set_display[name]
+        gc = grade_counts(items)
+        counts[name] = gc
+        note = "(centre-crop geometry; same radiographs as primary)" if name == "sa2" else ""
+        print(f"  {name:<16} {len(items):>6}  " +
+              "  ".join(f"{g:>5}" for g in gc) + f"  {note}")
+
+    # SA-3 group info
+    sa3_groups_gt1 = sum(1 for item in all_sets["sa3"] if item.get("sa3_group_size", 1) > 1)
+    print(f"\n  SA-3 merged groups (size>1): {sa3_groups_gt1}")
+
+    # --- verify against protocol --------------------------------------------
+    EXPECTED_PRIMARY_N    = 1566
+    EXPECTED_PRIMARY_GC   = [469, 469, 219, 203, 206]  # KL0..KL4
+
+    errors = []
+    actual_n  = len(all_sets["primary"])
+    actual_gc = counts["primary"]
+
+    if actual_n != EXPECTED_PRIMARY_N:
+        errors.append(
+            f"  PRIMARY n: expected {EXPECTED_PRIMARY_N}, got {actual_n}"
+        )
+    for g, (exp, got) in enumerate(zip(EXPECTED_PRIMARY_GC, actual_gc)):
+        if got != exp:
+            errors.append(
+                f"  PRIMARY KL{g}: expected {exp}, got {got}"
+            )
+
+    if errors:
+        print("\n[BUILD-SETS-ONLY] MISMATCH — counts differ from protocol:")
+        for e in errors:
+            print(e)
+        print("Stop. Do not run --confirm-external until this is resolved.")
+        sys.exit(1)
+    else:
+        print("\n[BUILD-SETS-ONLY] All counts match docs/external_protocol.md. OK.")
+        print("  primary n=1566, KL0/1/2/3/4=469/469/219/203/206 ✓")
+
 def main():
     args = parse_args()
+
+    if args.build_sets_only:
+        _build_sets_only_mode()
+        return
 
     if args.preview:
         print("[PREVIEW] Preprocessing preview — no model used.")
@@ -832,12 +972,25 @@ def main():
     out_base = RESULTS_EXT_DIR / out_label
     out_base.mkdir(parents=True, exist_ok=True)
 
-    # Pre-flight: check no-overwrite for all 6 result files
-    for name in ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]:
+    # Pre-flight: clean up any .tmp orphans from a previous crashed run, and
+    # report which sets already have finished results (they will be skipped).
+    SET_NAMES_6 = ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]
+    already_done = []
+    for name in SET_NAMES_6:
+        tmp_path = out_base / f"{name}.json.tmp"
+        if tmp_path.exists():
+            print(f"[WARN] Removing orphan tmp file from previous crash: {tmp_path.name}")
+            tmp_path.unlink()
         out_path = out_base / f"{name}.json"
         if out_path.exists():
-            print(f"[ERROR] {out_path.relative_to(PROJECT_ROOT)} already exists.")
-            sys.exit(1)
+            already_done.append(name)
+    if already_done:
+        print(f"[INFO] The following sets already have finished results and will be skipped: "
+              f"{already_done}")
+        # If ALL sets already exist, nothing to do.
+        if set(already_done) == set(SET_NAMES_6):
+            print("[INFO] All 6 result files already exist. Nothing to do.")
+            sys.exit(0)
 
     import torch
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

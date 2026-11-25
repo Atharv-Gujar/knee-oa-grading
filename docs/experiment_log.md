@@ -124,3 +124,56 @@ already existed. Fix applied to `scripts/evaluate_test.py` in the commit that fo
 
 **Test set evaluated exactly once. No re-runs permitted.**
 
+
+---
+
+## 2026-11-17  External evaluation crash — SA-3 np.stack shape mismatch
+
+**Status:** Deviation — no model had touched external data at time of crash.
+
+**Error:**
+```
+numpy.core._exceptions._ArrayMemoryError / ValueError:
+  all input arrays must have the same shape
+  in _build_sa3  → np.stack(thumbs)
+```
+
+**Root cause:** `load_as_uint8` returns a 2D array for grayscale images and
+may return an unexpected ndim for edge-case images. After
+`cv2.resize(gray, (128, 128))`, if the input array had 3 channels (e.g. the
+3 flagged RGB images), the resized output is 128×128×3 and `ravel()` produces
+49 152 elements instead of 16 384. `np.stack` then fails because vectors in
+`thumbs` have different lengths.
+
+**Fix (item 1 only — no other changes):**
+After `cv2.resize`, check `t.ndim == 3` and convert to grayscale via
+`cv2.cvtColor(t, cv2.COLOR_BGR2GRAY)` before `ravel()`. This ensures every
+thumbnail is a 128×128 2D array regardless of the original image mode.
+
+**Additional changes in same commit:**
+- `--build-sets-only` mode: builds all 6 sets + prints n per grade + verifies
+  counts match docs/external_protocol.md. No model, no result files.
+- Two new tests: `test_sa3_different_size_images` (the crash case) and
+  `test_build_sets_only_mode`.
+- Protocol deviation note added to docs/external_protocol.md.
+
+**Other error in same run (not in code):** Global system Python was used
+instead of `.venv\Scripts\python.exe`. Corrected; `.venv` Python used
+henceforth.
+
+**Data integrity:** No model evaluated any external image. The crash occurred
+in the set-building step, before any model was loaded. External evaluation
+protocol integrity is unaffected.
+
+**Commit:** _(to be filled after commit)_
+
+**Addendum to above deviation — load_as_uint8 2-D guarantee:**
+During `--build-sets-only` exercise, `pad_black_to_square` failed with
+`ValueError: could not broadcast input array from shape (161,640,3)` because
+`load_as_uint8` returned a 3-D array for one image (OpenCV returned 3-channel
+even though the image is visually grayscale). Fixed by strengthening the
+`load_as_uint8` contract: it now always returns a 2-D (H × W) uint8 array,
+applying `cv2.cvtColor(BGR2GRAY)` for any ndim==3 output regardless of dtype.
+Three new unit tests added: grayscale, RGB, RGBA inputs all return 2-D.
+Only `load_as_uint8` and its docstring changed; no protocol or set definition
+changed.

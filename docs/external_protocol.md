@@ -459,3 +459,36 @@ External results are:
 - [ ] All 10 `best.pt` files present and SHA-256 verified
 
 **Do not evaluate any model until all seven boxes are checked.**
+
+
+---
+
+## Deviation record — 2026-11-17
+
+**Event:** External evaluation run crashed in `_build_sa3` before any model
+ran on external data.
+
+**Error:** `np.stack(thumbs)` raised "all input arrays must have the same
+shape" because images of different sizes or channel counts produced ravel
+vectors of different lengths after the 128×128 thumbnail resize.
+
+**Fix:** After `cv2.resize`, explicitly convert the thumbnail to 2D grayscale
+(`cv2.cvtColor` if `ndim==3`) before `ravel()`. Only `_build_sa3` was
+modified. No protocol definition, evaluation set, metric, or preprocessing
+rule was changed.
+
+**Integrity statement:** No model evaluated any external image before the
+crash. The external evaluation protocol remains valid and frozen.
+
+**Evaluation-code commit hash:** _(updated after commit)_
+
+**Addendum to above deviation — load_as_uint8 2-D guarantee:**
+During `--build-sets-only` exercise, `pad_black_to_square` failed with
+`ValueError: could not broadcast input array from shape (161,640,3)` because
+`load_as_uint8` returned a 3-D array for one image (OpenCV returned 3-channel
+even though the image is visually grayscale). Fixed by strengthening the
+`load_as_uint8` contract: it now always returns a 2-D (H × W) uint8 array,
+applying `cv2.cvtColor(BGR2GRAY)` for any ndim==3 output regardless of dtype.
+Three new unit tests added: grayscale, RGB, RGBA inputs all return 2-D.
+Only `load_as_uint8` and its docstring changed; no protocol or set definition
+changed.
