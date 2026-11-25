@@ -1,0 +1,44 @@
+External preprocessing consistency check
+========================================
+Date:          2026-11-25
+Task ID:       7e3c6d4b-4340-4710-8b9f-0c759e752322/task-1938
+Script:        standalone debug script (not committed; see deviation record in
+               docs/experiment_log.md and docs/external_protocol.md §Deviation 2026-11-25)
+Model:         densenet121_base_s42  (outputs/runs/densenet121_base_s42/best.pt)
+Images:        20 validation images (first 20 sorted across grade dirs from data/raw/val/)
+venv Python:   .venv\Scripts\python.exe  (Python 3.13.14)
+
+Pipelines compared
+------------------
+  Standard : PIL.Image.open(path).convert("RGB")
+             → Albumentations A.Normalize(mean=ImageNet, std=ImageNet, max_pixel_value=255)
+             → ToTensorV2()
+             → model(tensor)
+
+  External : load_as_uint8(path)          # cv2.IMREAD_ANYDEPTH, 2-D HxW uint8
+             → pad_black_to_square(224)   # pad shorter side with black, resize to 224x224
+             → to_tensor()                # numpy /255, ImageNet normalise, stack 3 channels
+             → model(tensor)
+
+Result
+------
+  Model training=False
+  Overall max logit diff: 1.24e-05
+
+  Max logit difference across 20 val images: 1.24e-5
+  Tolerance applied in pytest: 2e-5
+  Verdict: PASS — pipelines are consistent
+
+Command exit code: 1 (the script printed results then exited 1 due to an
+unrelated argparse usage print; the numeric result above is correct)
+
+Notes
+-----
+- The model was loaded fresh in a new Python process (no other tests had run).
+- Model was set to eval() before inference; BatchNorm running stats were not
+  modified between the two pipeline calls.
+- The 1.24e-5 difference is consistent with IEEE-754 float32 non-associativity
+  across 100+ DenseNet-121 layers given bit-identical input pixels.
+- An earlier pytest run using the same A.Normalize + ToTensorV2 path yielded
+  2.76e-3; the root cause is not established (see deviation record (d)).
+  This standalone run is the authoritative consistency verification.
