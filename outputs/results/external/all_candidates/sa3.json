@@ -1,0 +1,74 @@
+{
+  "set_name": "sa3",
+  "n": 1233,
+  "commit": "99dab72",
+  "timestamp_utc": "2026-11-25T11:24:23.980143+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "densenet121_base_s42",
+    "densenet121_base_s43",
+    "densenet121_base_s44",
+    "resnet50_base_s42",
+    "resnet50_base_s43",
+    "resnet50_base_s44",
+    "efficientnet_b0_base_s42",
+    "efficientnet_b0_base_s43",
+    "efficientnet_b0_base_s44"
+  ],
+  "is_ensemble": true,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.20496894409937888,
+        "1": 0.012106537530266344,
+        "2": 0.3875,
+        "3": 0.656934306569343,
+        "4": 0.5422885572139303
+      },
+      "balanced_accuracy": 0.3607596690825837,
+      "macro_f1": 0.2971323457473493,
+      "qwk": 0.45154532723460894,
+      "mae": 1.1248986212489862,
+      "within_one_accuracy": 0.6334144363341444,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9661016949152542,
+        "specificity": 0.20496894409937888,
+        "auc": 0.16948400583520068
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9859437751004017,
+        "specificity": 0.12789115646258503,
+        "auc": 0.8189438024205666
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.33334439095850493,
+        "hi": 0.3883217975763686
+      },
+      "macro_f1": {
+        "lo": 0.2746849776998645,
+        "hi": 0.3182994368784368
+      },
+      "qwk": {
+        "lo": 0.41719960121093885,
+        "hi": 0.4830083806998131
+      },
+      "mae": {
+        "lo": 1.0778588807785887,
+        "hi": 1.1727493917274938
+      },
+      "within_one_accuracy": {
+        "lo": 0.6058394160583942,
+        "hi": 0.6593673965936739
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}
