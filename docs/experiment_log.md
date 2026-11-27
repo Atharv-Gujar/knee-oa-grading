@@ -241,3 +241,68 @@ The same images run through the same code outside pytest gave 1.24e-5.
 
 No further investigation was performed. The standalone debug script is the
 authoritative consistency verification.
+
+
+---
+
+## 2026-11-25  --all-candidates deviation: 9-model mixture instead of per-candidate evaluation
+
+**Commits:** ee6fc66 (first external run), fixed in _(to be filled after commit)_
+
+### What ran (first run, 2026-11-25T11:24 UTC)
+
+The command --all-candidates --confirm-external was intended to evaluate each
+declared candidate separately. Instead, all 9 frozen tags (3xDenseNet-121 +
+3xResNet-50 + 3xEfficientNet-B0) were loaded together and their
+per-model temperature-scaled logits were averaged into a single combined
+logit average. The DenseNet-121 3-seed ensemble temperature T=1.3746
+(from ensemble_temperature.json) was then applied to this combined average
+as a second scaling step.
+
+Results were written to outputs/results/external/all_candidates/ as 6 set
+JSON files. These files are RETAINED as the deviation-run record and have
+a DEVIATION_NOTE.txt explaining their status.
+
+### Why this is not a declared candidate
+
+The frozen external evaluation protocol (docs/external_protocol.md v6,
+commit 4627160) declares 10 candidates:
+  - densenet121_base_s42, s43, s44  (single models, own temperature)
+  - densenet121_ensemble (s42+s43+s44, ensemble_temperature.json T=1.3746)
+  - resnet50_base_s42, s43, s44     (single models, own temperature)
+  - efficientnet_b0_base_s42, s43, s44 (single models, own temperature)
+
+A 9-model mixture across all architectures is not among them.
+
+### Temperature error
+
+The ensemble temperature T=1.3746 was fitted on the DenseNet-121 3-seed
+ensemble validation logits only. Applying it to a 9-architecture mixture
+is not calibrated and has no defined meaning.
+
+### Consequence
+
+The deviation-run results were seen before the corrected per-candidate run.
+This violates the pre-declared analysis requirement for per-candidate
+breakdowns. The 6-set ensemble numbers reported in docs/external_results.md
+were from this deviation run and are labelled as such.
+
+### Root cause
+
+Bug in evaluate_external.py lines 938-941 (pre-fix):
+  tags = (ALL_CANDIDATE_TAGS if args.all_candidates  # all 9 tags together
+          else ALL_CANDIDATE_TAGS if args.ensemble
+          else [args.tag])
+  is_ensemble = args.ensemble or args.all_candidates  # True: applies T_ens
+
+This always combined all 9 tags into one logit average with is_ensemble=True,
+applying the DenseNet-121 ensemble temperature T=1.3746 to the mixture.
+
+### Fix
+
+Rewrote the --all-candidates path to loop over DECLARED_CANDIDATES:
+  10 entries: 9 single-model candidates (is_ensemble=False, own temperature)
+  + 1 densenet121_ensemble (is_ensemble=True, ensemble_temperature.json).
+Each candidate writes to outputs/results/external/protocol_candidates/<label>/.
+Per-candidate: atomic writes, skip-if-done, clean orphan .tmp files.
+New test: tests/test_all_candidates_structure.py (10 tests).

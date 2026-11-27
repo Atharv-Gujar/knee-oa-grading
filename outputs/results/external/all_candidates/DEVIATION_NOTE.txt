@@ -1,0 +1,45 @@
+DEVIATION — NOT A DECLARED CANDIDATE
+=====================================
+
+The 6 JSON files in this directory (primary.json, e1_secondary.json,
+e2_secondary.json, sa1.json, sa2.json, sa3.json) were written by the
+FIRST external evaluation run on 2026-11-25T11:24 UTC.
+
+What ran:
+  All 9 frozen model tags (3×DenseNet-121 + 3×ResNet-50 + 3×EfficientNet-B0)
+  were loaded together and their temperature-scaled logits were averaged into
+  ONE logit average. The DenseNet-121 3-seed ensemble temperature T=1.3746
+  (from outputs/results/ensemble_temperature.json) was then applied to the
+  combined average as a second scaling step.
+
+Why this is NOT a declared candidate:
+  The frozen external evaluation protocol (docs/external_protocol.md, v6,
+  commit 4627160) declares the following candidates:
+    1. densenet121_base_s42  (single model, its own temperature)
+    2. densenet121_base_s43  (single model, its own temperature)
+    3. densenet121_base_s44  (single model, its own temperature)
+    4. DenseNet-121 3-seed ensemble (s42+s43+s44, ensemble_temperature.json T=1.3746)
+    5. resnet50_base_s42     (single model, its own temperature)
+    6. resnet50_base_s43     (single model, its own temperature)
+    7. resnet50_base_s44     (single model, its own temperature)
+    8. efficientnet_b0_base_s42  (single model, its own temperature)
+    9. efficientnet_b0_base_s43  (single model, its own temperature)
+   10. efficientnet_b0_base_s44  (single model, its own temperature)
+
+  The 9-model mixture (all architectures combined) is not on this list.
+
+Temperature error:
+  The ensemble temperature T=1.3746 was fitted on the DenseNet-121 3-seed
+  ensemble's validation logits only. Applying it to a 9-model mixture that
+  includes ResNet-50 and EfficientNet-B0 is undefined — the temperature was
+  not fitted for that model set and does not have a calibration meaning here.
+
+Result status:
+  These files are retained as the original deviation run record and must NOT
+  be used as protocol results. The corrected per-candidate results will be
+  written to outputs/results/external/protocol_candidates/.
+  Results from this deviation run were seen before the corrected run was
+  executed (pre-declared analysis requirement violated for per-candidate
+  breakdowns). See docs/experiment_log.md for the full deviation record.
+
+Do not delete or modify these files.

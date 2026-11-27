@@ -556,3 +556,41 @@ The same images run through the same code outside pytest gave 1.24e-5.
 
 No further investigation was performed. The standalone debug script is the
 authoritative consistency verification.
+
+
+---
+
+## Deviation record — 2026-11-25: --all-candidates evaluated non-declared candidate
+
+**Date:** 2026-11-25. **First-run commit:** ee6fc66. **Fix commit:** _(to be filled)_
+
+### What ran
+
+The first --all-candidates --confirm-external run loaded all 9 frozen tags
+simultaneously and averaged their temperature-scaled logits into one combined
+prediction, then applied the DenseNet-121 ensemble temperature T=1.3746 to
+the mixture. This is not a declared candidate and the temperature was not
+calibrated for a 9-architecture mixture.
+
+### Bug location (pre-fix)
+
+evaluate_external.py lines 938-941:
+  tags        = ALL_CANDIDATE_TAGS            # all 9 tags combined
+  is_ensemble = args.all_candidates           # True  -> applies T_ens=1.3746
+
+### Fix
+
+Rewrote --all-candidates to loop over DECLARED_CANDIDATES (10 entries: 9 single
+models + 1 DenseNet-121 3-seed ensemble). Each candidate writes to
+outputs/results/external/protocol_candidates/<label>/.
+Single-model candidates use their own temperature (is_ensemble=False).
+The ensemble candidate (s42+s43+s44) uses ensemble_temperature.json (is_ensemble=True).
+
+### Integrity
+
+Deviation-run result files in outputs/results/external/all_candidates/ retained
+unchanged with DEVIATION_NOTE.txt. Those results were seen before the corrected run.
+No model was re-trained or re-tuned. Protocol sets, preprocessing, thresholds
+and metrics unchanged.
+
+**Fix commit hash:** _(to be filled after commit)_

@@ -11,6 +11,45 @@ Do NOT compare them directly with main test-set results.
 
 ---
 
+> [!IMPORTANT]
+> **Deviation — results from a non-declared candidate.** The first external
+> run (2026-11-25T11:24 UTC, commit `ee6fc66`) combined all 9 frozen tags
+> (3×DenseNet-121 + 3×ResNet-50 + 3×EfficientNet-B0) into ONE logit average
+> and applied the DenseNet-121 ensemble temperature T=1.3746 to the mixture —
+> this is not a declared candidate and the temperature was not fitted for that
+> model set. These results were seen before the corrected per-candidate run.
+> See §0 and docs/experiment_log.md for the full deviation record.
+> The corrected results (10 declared candidates × 6 sets) will be in
+> `outputs/results/external/protocol_candidates/` after the next run.
+
+## 0. Deviation record
+
+**Date:** 2026-11-25. **First-run commit:** `ee6fc66`.
+
+The `--all-candidates` flag had a bug: instead of evaluating each declared
+candidate separately, it loaded all 9 model tags together and averaged their
+logits into one combined prediction, then applied the DenseNet-121 ensemble
+temperature T=1.3746 (which was fitted only for s42+s43+s44) to the mixture.
+
+The declared candidates are:
+1. `densenet121_base_s42` (single model, own T)
+2. `densenet121_base_s43` (single model, own T)
+3. `densenet121_base_s44` (single model, own T)
+4. `densenet121_ensemble` (s42+s43+s44, `ensemble_temperature.json` T=1.3746)
+5. `resnet50_base_s42` (single model, own T)
+6. `resnet50_base_s43` (single model, own T)
+7. `resnet50_base_s44` (single model, own T)
+8. `efficientnet_b0_base_s42` (single model, own T)
+9. `efficientnet_b0_base_s43` (single model, own T)
+10. `efficientnet_b0_base_s44` (single model, own T)
+
+The deviation-run JSON files in `outputs/results/external/all_candidates/`
+are **retained unchanged** with a `DEVIATION_NOTE.txt`. They must not be
+used as protocol results. The results in §§1–5 below are from this deviation
+run and are marked as such; they will be superseded by the corrected run.
+
+---
+
 ## 1. What the printed summary refers to
 
 The summary line reported by the user:
@@ -18,15 +57,17 @@ The summary line reported by the user:
 > primary bal_acc 0.3637, macro-F1 0.3135, QWK 0.4581;
 > SA-2 (centre crop) bal_acc 0.4032, macro-F1 0.3405, QWK 0.5964
 
-Both figures are from the **ensemble** of all 9 frozen candidates
-(3×DenseNet-121 + 3×ResNet-50 + 3×EfficientNet-B0, logit average),
-evaluated on the primary set (n=1 566) and SA-2 (n=1 566, centre-crop geometry).
-The JSON files contain ensemble results only; individual candidate breakdowns
-were not stored separately.
+Both figures are from the **deviation run** described in §0 — a 9-model mixture
+(all 9 frozen tags combined, DenseNet-121 ensemble temperature T=1.3746 applied).
+This is **not a declared candidate**. The numbers are reported here only as the
+observed deviation-run output; they will be superseded by the corrected
+per-candidate results.
 
 > [!IMPORTANT]
-> The JSON structure has `is_ensemble: true` and lists all 9 `tags`. There are
-> no per-candidate (single-model) result files in `outputs/results/external/`.
+> The JSON files in `outputs/results/external/all_candidates/` have
+> `is_ensemble: true` and list all 9 `tags`. There are no per-declared-candidate
+> result files there. The corrected results go to
+> `outputs/results/external/protocol_candidates/<label>/`.
 
 ---
 
@@ -63,10 +104,18 @@ resamples (no patient IDs; CIs may be too narrow).
 | KL0 vs KL1 | 0.968 | 0.243 | 0.155 |
 | KL0/1 vs KL2+ | 0.979 | 0.157 | 0.808 |
 
-The KL0 vs KL1 AUC (0.155) is below chance (0.5) — the model nearly always
-predicts KL0 when the true label is KL1 or KL0, so KL1 sensitivity appears
-high only because almost everything is called positive. This metric is not
-meaningful when KL1 recall is 0.011.
+The KL0 vs KL1 AUC (0.155) means the score ranks KL1 images **below** KL0
+images in this set — i.e. images the expert labelled KL1 receive lower
+"probability of being KL1" scores than images labelled KL0. Untested
+explanations: (a) the model's KL1 boundary was trained on OAI images where
+KL1 is defined by subtle joint-space narrowing against a backdrop of normal
+knees; in the external strip images, the visual cue at the KL0/KL1 boundary
+may differ (different field of view, bilateral joint context, scanner contrast);
+(b) the near-zero KL1 recall (0.011) means almost all images — including true
+KL1 — receive high KL0 probability, making the KL0/KL1 score uninformative as
+a ranking; (c) the external KL0/KL1 label assignments may use a different
+radiographic convention than the OAI-derived training labels.
+This metric is not meaningful for a model that predicts KL1 for only 1% of cases.
 
 ---
 
@@ -169,10 +218,21 @@ External images are **162×300 px wide strips** (landscape), containing what
 appears to be both knee condyles with surrounding tissue. OAI training images
 are square crops of a single knee joint. The pad-black-to-square geometry
 (primary) adds large black borders to fill the vertical dimension; the model
-was not trained on images with black padding. SA-2 (centre crop, which removes
-the borders) shows the largest improvement (+13.8 pp QWK), suggesting geometry
-is a material factor. *Untested hypothesis: the black-pad borders disrupt
-spatial features the model relies on.*
+was not trained on images with black padding.
+
+**Measured (read-only, 40 external images):**
+- Black-padding fraction in the 224×224 primary input: **46.0%** of pixels are
+  zero (black). The 162×300 image is resized to fit the 224-wide frame
+  (new height ≈ 121 px), leaving 103 px of black padding top+bottom.
+- Native mean pixel intensity before normalisation:
+  external 122.2 ± 11.8 (0–255) vs OAI val 158.0 ± 26.4.
+  This is a 36-count difference in absolute pixel brightness — a combination
+  of scanner exposure and image content differences that is separate from the
+  padding effect.
+
+SA-2 (centre crop, which removes the borders) shows the largest improvement
+(+13.8 pp QWK), suggesting geometry is a material factor. *Untested hypothesis:
+the 46% black-pad area disrupts spatial features the model relies on.*
 
 ### 6.3 Intensity and contrast differences
 External pixel maxima reach as low as 199 (G0, sample 1) while OAI images

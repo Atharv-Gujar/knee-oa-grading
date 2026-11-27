@@ -688,7 +688,13 @@ def parse_args():
     g.add_argument("--tag", help="Single run tag (e.g. densenet121_base_s42).")
     g.add_argument("--ensemble", action="store_true", help="Evaluate the ensemble.")
     g.add_argument("--all-candidates", action="store_true",
-                   help="Evaluate all 9 frozen candidates and the ensemble.")
+                   help=(
+                       "Evaluate each declared candidate separately: "
+                       "10 candidates x 6 sets -> "
+                       "outputs/results/external/protocol_candidates/<tag>/. "
+                       "Single models use their own temperature; the DenseNet-121 "
+                       "3-seed ensemble (s42+s43+s44) uses ensemble_temperature.json."
+                   ))
     p.add_argument("--confirm-external", action="store_true",
                    help="Required to run model inference on external data.")
     p.add_argument("--dry-run-val", action="store_true",
@@ -935,10 +941,14 @@ def main():
         print("[ERROR] Specify --tag, --ensemble, or --all-candidates.")
         sys.exit(1)
 
-    tags = (ALL_CANDIDATE_TAGS if args.all_candidates
-            else ALL_CANDIDATE_TAGS if args.ensemble
-            else [args.tag])
-    is_ensemble = args.ensemble or args.all_candidates
+    if args.all_candidates:
+        tags_and_ensemble = None  # handled per-candidate below
+    elif args.ensemble:
+        tags = ALL_CANDIDATE_TAGS[:3]  # DenseNet-121 s42/s43/s44
+        is_ensemble = True
+    else:
+        tags = [args.tag]
+        is_ensemble = False
 
     print("[CHECK] Working tree...")
     assert_working_tree_clean()
@@ -962,50 +972,74 @@ def main():
     for name, items in all_sets.items():
         print(f"  {name}: {len(items)}")
 
-    # Determine output directory
-    if args.all_candidates:
-        out_label = "all_candidates"
-    elif args.ensemble:
-        out_label = "ensemble"
-    else:
-        out_label = args.tag
-    out_base = RESULTS_EXT_DIR / out_label
-    out_base.mkdir(parents=True, exist_ok=True)
-
-    # Pre-flight: clean up any .tmp orphans from a previous crashed run, and
-    # report which sets already have finished results (they will be skipped).
-    SET_NAMES_6 = ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]
-    already_done = []
-    for name in SET_NAMES_6:
-        tmp_path = out_base / f"{name}.json.tmp"
-        if tmp_path.exists():
-            print(f"[WARN] Removing orphan tmp file from previous crash: {tmp_path.name}")
-            tmp_path.unlink()
-        out_path = out_base / f"{name}.json"
-        if out_path.exists():
-            already_done.append(name)
-    if already_done:
-        print(f"[INFO] The following sets already have finished results and will be skipped: "
-              f"{already_done}")
-        # If ALL sets already exist, nothing to do.
-        if set(already_done) == set(SET_NAMES_6):
-            print("[INFO] All 6 result files already exist. Nothing to do.")
-            sys.exit(0)
-
     import torch
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[DEVICE] {device}")
 
-    _run_single_or_ensemble(
-        tags=tags,
-        is_ensemble=is_ensemble,
-        all_sets=all_sets,
-        device=device,
-        batch_size=args.batch_size,
-        out_base=out_base,
-        commit=commit,
-        ts=ts,
-    )
+    # Declared candidates:
+    #   - 9 single models (each with its own temperature)
+    #   - 1 DenseNet-121 3-seed ensemble (s42+s43+s44, ensemble_temperature.json)
+    ENSEMBLE_TAGS = ["densenet121_base_s42", "densenet121_base_s43", "densenet121_base_s44"]
+    DECLARED_CANDIDATES = [
+
+        # (candidate_label, tags_list, is_ensemble_flag)
+        ("densenet121_base_s42",    ["densenet121_base_s42"],    False),
+        ("densenet121_base_s43",    ["densenet121_base_s43"],    False),
+        ("densenet121_base_s44",    ["densenet121_base_s44"],    False),
+        ("densenet121_ensemble",    ENSEMBLE_TAGS,               True),
+        ("resnet50_base_s42",       ["resnet50_base_s42"],       False),
+        ("resnet50_base_s43",       ["resnet50_base_s43"],       False),
+        ("resnet50_base_s44",       ["resnet50_base_s44"],       False),
+        ("efficientnet_b0_base_s42", ["efficientnet_b0_base_s42"], False),
+        ("efficientnet_b0_base_s43", ["efficientnet_b0_base_s43"], False),
+        ("efficientnet_b0_base_s44", ["efficientnet_b0_base_s44"], False),
+    ]
+
+    if args.all_candidates:
+        candidates_to_run = DECLARED_CANDIDATES
+    elif args.ensemble:
+        candidates_to_run = [("densenet121_ensemble", ENSEMBLE_TAGS, True)]
+    else:
+        candidates_to_run = [(
+            args.tag,
+            [args.tag],
+            False,
+        )]
+
+    protocol_dir = RESULTS_EXT_DIR / "protocol_candidates"
+
+    SET_NAMES_6 = ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]
+    for cand_label, cand_tags, cand_is_ensemble in candidates_to_run:
+        print(f"\n[CANDIDATE] {cand_label}  (tags={cand_tags}  ensemble={cand_is_ensemble})")
+        out_base = protocol_dir / cand_label
+        out_base.mkdir(parents=True, exist_ok=True)
+
+        # Pre-flight for this candidate: clean orphan .tmp files, report/skip done sets
+        already_done = []
+        for name in SET_NAMES_6:
+            tmp_path = out_base / f"{name}.json.tmp"
+            if tmp_path.exists():
+                print(f"  [WARN] Removing orphan tmp: {tmp_path.name}")
+                tmp_path.unlink()
+            out_path = out_base / f"{name}.json"
+            if out_path.exists():
+                already_done.append(name)
+        if already_done:
+            print(f"  [INFO] Already done sets (skipped): {already_done}")
+        if set(already_done) == set(SET_NAMES_6):
+            print(f"  [INFO] All 6 sets done for {cand_label}. Skipping.")
+            continue
+
+        _run_single_or_ensemble(
+            tags=cand_tags,
+            is_ensemble=cand_is_ensemble,
+            all_sets=all_sets,
+            device=device,
+            batch_size=args.batch_size,
+            out_base=out_base,
+            commit=commit,
+            ts=ts,
+        )
 
     print("\n[DONE] External evaluation complete.")
     print(f"  Results: {out_base.relative_to(PROJECT_ROOT)}/")
