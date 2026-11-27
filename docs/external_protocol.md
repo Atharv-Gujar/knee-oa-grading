@@ -562,7 +562,7 @@ authoritative consistency verification.
 
 ## Deviation record — 2026-11-25: --all-candidates evaluated non-declared candidate
 
-**Date:** 2026-11-25. **First-run commit:** ee6fc66. **Fix commit:** _(to be filled)_
+**Date:** 2026-11-25. **First-run commit:** ee6fc66. **Fix commit:** _541ec23_
 
 ### What ran
 

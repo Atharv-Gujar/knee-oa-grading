@@ -247,7 +247,7 @@ authoritative consistency verification.
 
 ## 2026-11-25  --all-candidates deviation: 9-model mixture instead of per-candidate evaluation
 
-**Commits:** ee6fc66 (first external run), fixed in _(to be filled after commit)_
+**Commits:** ee6fc66 (first external run), fixed in _541ec23_
 
 ### What ran (first run, 2026-11-25T11:24 UTC)
 
