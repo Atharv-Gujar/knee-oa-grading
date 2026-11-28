@@ -1,6 +1,6 @@
-# Experiment Log
+﻿# Experiment Log
 
-One row per completed run. Numbers come from saved `metrics.json` files only � never fabricated.
+One row per completed run. Numbers come from saved `metrics.json` files only — never fabricated.
 
 ## Code change note
 
@@ -26,7 +26,7 @@ Note: `metrics_best.json` files (written by `scripts/eval_best.py`) do not store
 
 A loader benchmark showed that `persistent_workers=True` saves **~14 s/epoch** on the RTX 3050 Ti
 with `num_workers=2` (data time: 9.9 s ? 0.25 s/epoch; total: 55 s ? 41 s). This is a
-system-level optimisation � it does **not** change model weights, gradients, or any metric.
+system-level optimisation — it does **not** change model weights, gradients, or any metric.
 Adopted in `src/datasets.py` for all runs from the 7-run full baseline onwards.
 The first 4 runs (`resnet50_base/clahe_s42/s43`) were trained without it.
 
@@ -53,7 +53,7 @@ The first 4 runs (`resnet50_base/clahe_s42/s43`) were trained without it.
 | 2026-11-06 10:30 | densenet121_wsampler_s42 | densenet121_wsampler_s42.yaml | 385a738 | completed |
 | 2026-11-06 10:52 | densenet121_wsampler_s43 | densenet121_wsampler_s43.yaml | 385a738 | completed |
 
-## Checkpoint 3 � Phase 4 verdict (2026-11-06)
+## Checkpoint 3 — Phase 4 verdict (2026-11-06)
 
 All three class-imbalance variants tested on DenseNet-121 seeds 42+43.
 Adoption rule: mean val macro-F1 (s42+s43) = base mean + 1 pp **AND** not worse in either seed.
@@ -61,7 +61,7 @@ Base mean (s42+s43): **0.6947**. Threshold: **0.7047**.
 
 | Variant | Loss | F1 s42 | F1 s43 | Mean F1 | vs base | Adopted? |
 |---------|------|--------|--------|---------|---------|---------|
-| base | cross_entropy | 0.6949 | 0.6944 | 0.6947 | � | ? reference |
+| base | cross_entropy | 0.6949 | 0.6944 | 0.6947 | — | ? reference |
 | wce | weighted_cross_entropy | 0.6867 | 0.7175 | 0.7021 | +0.0074 | ? mean < threshold AND s42 worse |
 | focal ?=2 | focal | 0.6866 | 0.6771 | 0.6819 | -0.0128 | ? both seeds worse |
 | wsampler | cross_entropy + weighted sampler | 0.6734 | 0.7092 | 0.6913 | -0.0034 | ? mean < threshold AND s42 worse |
@@ -84,8 +84,8 @@ Best epoch: s42=17, s43=20.
 
 | Run | F1 | QWK | MAE | vs base F1 | Adopted? |
 |-----|----|-----|-----|------------|----------|
-| densenet121_corn_s42 | 0.7005 | 0.8123 | 0.3959 | +0.0056 | � |
-| densenet121_corn_s43 | 0.7019 | 0.8090 | 0.3983 | +0.0075 | � |
+| densenet121_corn_s42 | 0.7005 | 0.8123 | 0.3959 | +0.0056 | — |
+| densenet121_corn_s43 | 0.7019 | 0.8090 | 0.3983 | +0.0075 | — |
 | **mean** | **0.7012** | **0.8107** | **0.3971** | +0.0065 | ? NOT ADOPTED |
 
 Rule failed: mean F1 (0.7012) < threshold (0.7047). Both seeds are above their individual
@@ -94,7 +94,7 @@ CORN missed the adoption threshold narrowly.
 
 **QWK context:** Actual QWK ranking across all Phase 4 variants (mean over seeds):
 wce 0.8188 > ensemble 0.8109 > focal 0.8081 > corn 0.8107 > wsampler 0.8040 > base 0.7992.
-CORN does not have the best QWK; wce does. QWK measures ordinal agreement, not calibration �
+CORN does not have the best QWK; wce does. QWK measures ordinal agreement, not calibration —
 the two concepts are distinct.
 
 **Seed-variance note:** Seed-to-seed variation reached ~3 pp (wce: s42=0.6867 vs s43=0.7175),
@@ -114,7 +114,7 @@ Frozen candidates evaluated ONCE on the test set.
 - **10 evaluations:** DN121 s42/43/44, ResNet-50 s42/43/44, EffNet-B0 s42/43/44, ensemble.
 - **Result files committed in:** `1807f23` ("Test evaluation of frozen candidates")
 
-**Deviation — temperature.json overwrite incident:**
+**Deviation â€” temperature.json overwrite incident:**
 The test run unconditionally refitted and overwrote all 9 `temperature.json` files,
 dropping the `ece_before_temperature`, `ece_after_temperature`, and `ece_in_sample_note`
 fields that had been committed in `0122e8d`. User restored the files from git.
@@ -127,9 +127,9 @@ already existed. Fix applied to `scripts/evaluate_test.py` in the commit that fo
 
 ---
 
-## 2026-11-17  External evaluation crash � SA-3 np.stack shape mismatch
+## 2026-11-17  External evaluation crash — SA-3 np.stack shape mismatch
 
-**Status:** Deviation � no model had touched external data at time of crash.
+**Status:** Deviation — no model had touched external data at time of crash.
 
 **Error:**
 ```
@@ -141,14 +141,14 @@ numpy.core._exceptions._ArrayMemoryError / ValueError:
 **Root cause:** `load_as_uint8` returns a 2D array for grayscale images and
 may return an unexpected ndim for edge-case images. After
 `cv2.resize(gray, (128, 128))`, if the input array had 3 channels (e.g. the
-3 flagged RGB images), the resized output is 128�128�3 and `ravel()` produces
+3 flagged RGB images), the resized output is 128×128×3 and `ravel()` produces
 49 152 elements instead of 16 384. `np.stack` then fails because vectors in
 `thumbs` have different lengths.
 
-**Fix (item 1 only � no other changes):**
+**Fix (item 1 only — no other changes):**
 After `cv2.resize`, check `t.ndim == 3` and convert to grayscale via
 `cv2.cvtColor(t, cv2.COLOR_BGR2GRAY)` before `ravel()`. This ensures every
-thumbnail is a 128�128 2D array regardless of the original image mode.
+thumbnail is a 128×128 2D array regardless of the original image mode.
 
 **Additional changes in same commit:**
 - `--build-sets-only` mode: builds all 6 sets + prints n per grade + verifies
@@ -167,12 +167,12 @@ protocol integrity is unaffected.
 
 **Commit:** _f9787cd_
 
-**Addendum to above deviation � load_as_uint8 2-D guarantee:**
+**Addendum to above deviation — load_as_uint8 2-D guarantee:**
 During `--build-sets-only` exercise, `pad_black_to_square` failed with
 `ValueError: could not broadcast input array from shape (161,640,3)` because
 `load_as_uint8` returned a 3-D array for one image (OpenCV returned 3-channel
 even though the image is visually grayscale). Fixed by strengthening the
-`load_as_uint8` contract: it now always returns a 2-D (H � W) uint8 array,
+`load_as_uint8` contract: it now always returns a 2-D (H × W) uint8 array,
 applying `cv2.cvtColor(BGR2GRAY)` for any ndim==3 output regardless of dtype.
 Three new unit tests added: grayscale, RGB, RGBA inputs all return 2-D.
 Only `load_as_uint8` and its docstring changed; no protocol or set definition
@@ -181,11 +181,11 @@ changed.
 
 ---
 
-## 2026-11-25  Consistency-test tolerance and test design — deviation record
+## 2026-11-25  Consistency-test tolerance and test design â€” deviation record
 
 **Commits:** f9787cd (test rewrite), 99dab72 (tolerance note in docs)
 
-### (a) Tolerance relaxed: 1e-5 → 2e-5
+### (a) Tolerance relaxed: 1e-5 â†’ 2e-5
 
 The original Part 1 requirement stated "logits equal within 1e-5".
 The implemented tolerance in tests/test_consistency_external.py is **2e-5**.
@@ -310,10 +310,10 @@ New test: tests/test_all_candidates_structure.py (10 tests).
 
 ---
 
-## Deviation record — 2026-11-28: UnboundLocalError at startup, no model ran
+## Deviation record â€” 2026-11-28: UnboundLocalError at startup, no model ran
 
 **Date:** 2026-11-28. **Crashed commit:** d47c58a (HEAD before fix).
-**Fix commit:** _(to be filled after commit)_
+**Fix commit:** _6143fab_
 
 ### What happened
 
@@ -373,4 +373,5 @@ any image.
 A validation rehearsal (one candidate, 50 images, temp folder outside
 `outputs/results/external/`) confirmed atomic writes and skip logic.
 Temp folder deleted after verification.
+
 

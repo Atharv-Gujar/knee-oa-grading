@@ -1,11 +1,11 @@
-# External Evaluation Protocol — Gornale & Patravali 2020
+﻿# External Evaluation Protocol â€” Gornale & Patravali 2020
 
-**Status:** APPROVED — user approved 2026-11-17 (geometry conditional corrections applied).
+**Status:** APPROVED â€” user approved 2026-11-17 (geometry conditional corrections applied).
 **Date written:** 2026-11-14; v6 approved 2026-11-17.
 **Geometry (final, frozen):**
-- **Primary / SA-1 / SA-3:** pad shorter side with black to square, resize to 224 × 224, NO CLAHE.
-- **SA-2:** centre crop to square (min-side), resize to 224 × 224.
-**Prerequisite:** `docs/data_audit_external.md` (v6) accepted. Manifest frozen — see §2a.
+- **Primary / SA-1 / SA-3:** pad shorter side with black to square, resize to 224 Ã— 224, NO CLAHE.
+- **SA-2:** centre crop to square (min-side), resize to 224 Ã— 224.
+**Prerequisite:** `docs/data_audit_external.md` (v6) accepted. Manifest frozen â€” see Â§2a.
 
 ---
 
@@ -13,10 +13,10 @@
 
 > [!IMPORTANT]
 > Both the Expert-I and Expert-II folders contain the **same 1 579 distinct radiographs**
-> (determined by content SHA256 after the fixed 8-bit conversion; see §2). The two folders
+> (determined by content SHA256 after the fixed 8-bit conversion; see Â§2). The two folders
 > each have 1 650 file entries, with 71 extra entries per expert from within-expert
 > duplicate appearances. The two label sets differ on **10-11 radiographs** (all G0 in
-> Expert-I, all G1 in Expert-II). This is **not independent inter-rater agreement** — the
+> Expert-I, all G1 in Expert-II). This is **not independent inter-rater agreement** â€” the
 > dataset does not state whether annotations were made independently or sequentially.
 
 - **Dataset:** Gornale & Patravali 2020, CC BY 4.0, DOI 10.17632/t9ndx37v5h.1
@@ -27,7 +27,7 @@
 - **Within-expert exact conflicts:** 3 radiographs in Expert-I; 2 in Expert-II
   (same radiograph in two different grade folders within one expert's annotation)
 - **Between-expert label differences:** 10 radiographs (Expert-I G0, Expert-II G1)
-- **No patient IDs** — bootstrap CIs are radiograph-level (see §6)
+- **No patient IDs** â€” bootstrap CIs are radiograph-level (see Â§6)
 
 ### Entry counts per grade (raw, before deduplication)
 
@@ -42,7 +42,7 @@
 
 > Grade 4 is 206/1 650 = **12.5%** of the total entry count per expert.
 
-### Class distribution — primary evaluation set (n = 1 566, see §2)
+### Class distribution â€” primary evaluation set (n = 1 566, see Â§2)
 
 | Grade | n | % |
 |-------|---|---|
@@ -54,9 +54,9 @@
 | **Total** | **1 566** | |
 
 > [!IMPORTANT]
-> Grade 4 is **13.2%** of the primary evaluation set vs **≈ 3%** of the OAI-derived
+> Grade 4 is **13.2%** of the primary evaluation set vs **â‰ˆ 3%** of the OAI-derived
 > training/test set. **Do not compare accuracy between this dataset and the primary test
-> set** — accuracy depends on class mix. Use balanced accuracy (macro recall), macro-F1,
+> set** â€” accuracy depends on class mix. Use balanced accuracy (macro recall), macro-F1,
 > QWK, and MAE instead.
 
 ---
@@ -78,7 +78,7 @@ the same radiograph. This unifies I;16 and RGB copies of the same radiograph.
 > [!IMPORTANT]
 > Near-duplicates (radiographs that look similar but are not pixel-identical) are **not**
 > treated as the same radiograph in the primary definition. They form pre-declared
-> sensitivity analysis SA-3 (see §3).
+> sensitivity analysis SA-3 (see Â§3).
 
 ### Entry statistics (`scripts/audit_external_v6.py`)
 
@@ -86,29 +86,29 @@ the same radiograph. This unifies I;16 and RGB copies of the same radiograph.
 |----------|-------|
 | Total file entries (both experts) | 3 300 |
 | Distinct radiographs (content SHA256) | **1 579** |
-| Extra entries — Expert-I (within-expert duplicates) | 71 |
-| Extra entries — Expert-II (within-expert duplicates) | 71 |
-| Check: 1 579 × 2 + 142 = 3 300 ✓ | |
+| Extra entries â€” Expert-I (within-expert duplicates) | 71 |
+| Extra entries â€” Expert-II (within-expert duplicates) | 71 |
+| Check: 1 579 Ã— 2 + 142 = 3 300 âœ“ | |
 
 ### Conflict classification
 
 A radiograph is **conflicting** if its entries across both expert folders do not all carry
 the same grade. Two categories of conflict are excluded from the primary set:
 
-**(a) Within-expert exact conflicts** — same radiograph appears in ≥ 2 different grade
+**(a) Within-expert exact conflicts** â€” same radiograph appears in â‰¥ 2 different grade
 folders within one expert's annotation:
 
 | Expert | Radiograph (SHA suffix) | Entries |
 |--------|------------------------|---------|
-| E-I | `...bdef9c64` | `NormalG0 (445).png` [G0] ↔ `DoubtfulG1 (335).png` [G1] |
-| E-I | `...e4c6982c` | `NormalG0 (291).png` [G0] ↔ `DoubtfulG1 (330).png` [G1] |
-| E-I | `...83f58ec8` | `NormalG0 (433).png` [G0] ↔ `DoubtfulG1 (339).png` [G1] |
-| E-II | `...e4c6982c` | `NormalG0 (291).png` [G0] ↔ `DoubtfulG1 (336).png` [G1] |
-| E-II | `...83f58ec8` | `NormalG0 (433).png` [G0] ↔ `DoubtfulG1 (345).png` [G1] |
+| E-I | `...bdef9c64` | `NormalG0 (445).png` [G0] â†” `DoubtfulG1 (335).png` [G1] |
+| E-I | `...e4c6982c` | `NormalG0 (291).png` [G0] â†” `DoubtfulG1 (330).png` [G1] |
+| E-I | `...83f58ec8` | `NormalG0 (433).png` [G0] â†” `DoubtfulG1 (339).png` [G1] |
+| E-II | `...e4c6982c` | `NormalG0 (291).png` [G0] â†” `DoubtfulG1 (336).png` [G1] |
+| E-II | `...83f58ec8` | `NormalG0 (433).png` [G0] â†” `DoubtfulG1 (345).png` [G1] |
 
 3 unique radiographs are within-expert conflicting (2 of them conflict in both E-I and E-II).
 
-**(b) Between-expert label differences** — same radiograph, Expert-I and Expert-II assign
+**(b) Between-expert label differences** â€” same radiograph, Expert-I and Expert-II assign
 different grades:
 
 | SHA suffix | Expert-I entry | Expert-II entry |
@@ -136,7 +136,7 @@ All 10 disagreements are G0 (Expert-I) vs G1 (Expert-II).
 > These 10 label differences are **not independent inter-rater disagreement**. The two
 > label sets differ on these 10-11 radiographs. Whether the annotations were made
 > independently, sequentially, or by the same person at different times is not documented.
-> Do not describe this as "Expert II reclassified" — state only that "the two label sets
+> Do not describe this as "Expert II reclassified" â€” state only that "the two label sets
 > differ on these 10-11 radiographs".
 
 ### Evaluation sets
@@ -187,12 +187,12 @@ does not match, ensuring the external dataset files have not changed since the a
 
 ## 3. Near-duplicate threshold justification (pre-declared SA-3)
 
-Near-duplicates — radiographs that are not pixel-identical but have high normalised
-pixel correlation — are **not** merged in the primary definition. They form SA-3.
+Near-duplicates â€” radiographs that are not pixel-identical but have high normalised
+pixel correlation â€” are **not** merged in the primary definition. They form SA-3.
 
 ### Threshold justification (`scripts/audit_external_v6.py`, item 3)
 
-Computed on 1 579 distinct radiographs (one per content SHA256, full 300 × 162 grayscale
+Computed on 1 579 distinct radiographs (one per content SHA256, full 300 Ã— 162 grayscale
 resolution, normalised correlation). The histogram shows the best correlation each
 distinct radiograph has against any other distinct radiograph.
 
@@ -201,12 +201,12 @@ distinct radiograph has against any other distinct radiograph.
 | Range | Count |
 |-------|-------|
 | < 0.90 | 102 |
-| 0.90 – 0.95 | 397 |
-| 0.95 – 0.97 | 424 |
-| 0.97 – 0.98 | 261 |
-| 0.98 – 0.99 | 156 |
-| 0.99 – 0.999 | 126 |
-| ≥ 0.999 | 113 |
+| 0.90 â€“ 0.95 | 397 |
+| 0.95 â€“ 0.97 | 424 |
+| 0.97 â€“ 0.98 | 261 |
+| 0.98 â€“ 0.99 | 156 |
+| 0.99 â€“ 0.999 | 126 |
+| â‰¥ 0.999 | 113 |
 
 Histogram: `outputs/figures/external_audit_v6/best_corr_distinct_radiographs.png`
 
@@ -227,20 +227,20 @@ The 0.98 threshold is used as the SA-3 boundary because it is the first threshol
 the largest single-linkage group drops below 25; it is pre-declared and not chosen by
 model accuracy.
 
-**Sample pairs at each band** (difference images saved; SSIM not available — skimage
+**Sample pairs at each band** (difference images saved; SSIM not available â€” skimage
 not installed):
 
 | Band | Saved figure |
 |------|-------------|
-| 0.95 – 0.97 | `outputs/figures/external_audit_v6/nd_pairs_0p95_0p97.png` |
-| 0.97 – 0.98 | `outputs/figures/external_audit_v6/nd_pairs_0p97_0p98.png` |
-| 0.98 – 0.99 | `outputs/figures/external_audit_v6/nd_pairs_0p98_0p99.png` |
-| 0.99 – 0.999 | `outputs/figures/external_audit_v6/nd_pairs_0p99_0p999.png` |
+| 0.95 â€“ 0.97 | `outputs/figures/external_audit_v6/nd_pairs_0p95_0p97.png` |
+| 0.97 â€“ 0.98 | `outputs/figures/external_audit_v6/nd_pairs_0p97_0p98.png` |
+| 0.98 â€“ 0.99 | `outputs/figures/external_audit_v6/nd_pairs_0p98_0p99.png` |
+| 0.99 â€“ 0.999 | `outputs/figures/external_audit_v6/nd_pairs_0p99_0p999.png` |
 
-Pairs at 0.98 – 0.99 include cross-grade pairs (G0 vs G1, G0 vs G2), confirming that
+Pairs at 0.98 â€“ 0.99 include cross-grade pairs (G0 vs G1, G0 vs G2), confirming that
 the 0.98 threshold merges radiographs with different grades.
 
-**Grade-2 near-duplicate group** (largest G2 near-duplicate cluster at corr ≥ 0.98,
+**Grade-2 near-duplicate group** (largest G2 near-duplicate cluster at corr â‰¥ 0.98,
 single-linkage among distinct radiographs):
 
 6 distinct G2 radiographs: `MildG2 (105)`, `(123)`, `(124)`, `(128)`, `(132)`, `(138)`.
@@ -257,21 +257,21 @@ Image grid: `outputs/figures/external_audit_v6/g2_near_duplicate_group.png`
 |------|-------|
 | Exact between-expert conflicts (same content SHA, different grade) | 10 |
 | Exact within-expert conflicts (same content SHA, 2 grade folders, one expert) | 3 |
-| Near-duplicate conflicts (not pixel-identical, corr ≥ 0.98, different grades) | ≈ 20 (approximate) |
+| Near-duplicate conflicts (not pixel-identical, corr â‰¥ 0.98, different grades) | â‰ˆ 20 (approximate) |
 | Total (may overlap within CL groups) | 33 |
 
 Under the exact-identity primary definition, only the 13 exact conflicts are excluded
-from the primary set. The ≈ 20 near-duplicate conflict radiographs **remain in** the
+from the primary set. The â‰ˆ 20 near-duplicate conflict radiographs **remain in** the
 primary set (each with one consistent label per expert) and are studied in SA-3.
 
 **SA-3 (pre-declared):** evaluate the primary frozen candidates on the primary set
-after merging near-duplicate groups (complete linkage, corr ≥ 0.98) and keeping one
+after merging near-duplicate groups (complete linkage, corr â‰¥ 0.98) and keeping one
 representative per group. Write to separate result files (`_sa3` suffix). This analysis
 uses the same frozen models and preprocessing; no retraining.
 
 ---
 
-## 4. Preprocessing (final — user-approved 2026-11-17)
+## 4. Preprocessing (final â€” user-approved 2026-11-17)
 
 > [!IMPORTANT]
 > Geometry is frozen and approved. Do NOT modify preprocessing rules after this point.
@@ -288,7 +288,7 @@ resize to **224 x 224**. No CLAHE. Convert to 3-channel (R=G=B).
 
 **Selected option:** Pad black (primary); centre crop (SA-2). No CLAHE on any set.
 
-### 16-bit (I;16) images — conversion rule (applies to 80 images only)
+### 16-bit (I;16) images â€” conversion rule (applies to 80 images only)
 
 - **Number of I;16 images:** exactly 80 per expert.
 - **Conversion rule (fixed, pre-declared; applies ONLY to I;16 images):**
@@ -296,7 +296,7 @@ resize to **224 x 224**. No CLAHE. Convert to 3-channel (R=G=B).
   2. Clip to [p1_per_image, p99_per_image] (per-image; removes extreme pixels at tails).
   3. Rescale linearly to [0, 255] uint8.
 - **This rule is fixed** before any model run. It does NOT apply to RGB images.
-- 3 non-grayscale RGB images (Moderate grade; mean |R − G| <= 9) are included; converted to grayscale by channel mean.
+- 3 non-grayscale RGB images (Moderate grade; mean |R âˆ’ G| <= 9) are included; converted to grayscale by channel mean.
 - **Brightness note:** after conversion, median pixel value of I;16 images is approximately 172 vs 142 for native RGB vs 162 for OAI training images. The I;16 images are slightly brighter. Pre-declared limitation; SA-1 excludes them.
 
 ### Normalisation
@@ -318,7 +318,7 @@ Each candidate is evaluated **exactly once** per evaluation set.
 | `densenet121_base_s42` | `c8e18a23ac13fe08cc3d1197bc382f6d7581f65cb90305cd6af49a754b458eb4` |
 | `densenet121_base_s43` | `e60db608bc47d10163ee52ba53aab26bd3c30b0d6d8623b7271413b53bf43b30` |
 | `densenet121_base_s44` | `982c64441f9663338469b175870477ecd55cd17663d58a9d114b3023919571a6` |
-| **Ensemble** (DN121 s42+s43+s44) | — logit average |
+| **Ensemble** (DN121 s42+s43+s44) | â€” logit average |
 
 ### Secondary candidates
 
@@ -368,23 +368,23 @@ differs from training; direct comparison with the primary test set is invalid).
 
 ### Per-class metrics
 
-Per-class precision, recall, F1, and support — required because the class mix differs
-substantially from training (Grade 4: 13.2% here vs ≈ 3% training).
+Per-class precision, recall, F1, and support â€” required because the class mix differs
+substantially from training (Grade 4: 13.2% here vs â‰ˆ 3% training).
 
 ### Early-OA metrics
 
 - **KL0 vs KL1:** sensitivity (KL1 = positive), specificity (KL0 = negative), AUC.
-  Subset restricted to images where true grade ∈ {0, 1}.
-- **KL≤1 vs KL≥2:** sensitivity (KL≥2 = positive), specificity (KL≤1 = negative), AUC.
+  Subset restricted to images where true grade âˆˆ {0, 1}.
+- **KLâ‰¤1 vs KLâ‰¥2:** sensitivity (KLâ‰¥2 = positive), specificity (KLâ‰¤1 = negative), AUC.
   All images.
 
 ### Calibration
 
-ECE after temperature scaling (T not fit here — out-of-distribution observation).
+ECE after temperature scaling (T not fit here â€” out-of-distribution observation).
 
 ### Bootstrap CIs
 
-- **Unit:** radiograph (see §2).
+- **Unit:** radiograph (see Â§2).
 - **Resamples:** 10 000, seed 42.
 - **Caveat (required in all reports):**
   > "There are no patient IDs in this dataset. Radiographs from the same patient may
@@ -395,7 +395,7 @@ ECE after temperature scaling (T not fit here — out-of-distribution observatio
 - Do not compare accuracy with primary test set results.
 - Do not make significance claims between close results.
 - Do not use external results to select, modify, or retrain any model.
-- Do not add post-hoc analyses not listed in §4.
+- Do not add post-hoc analyses not listed in Â§4.
 
 ---
 
@@ -403,12 +403,12 @@ ECE after temperature scaling (T not fit here — out-of-distribution observatio
 
 ### Safety contract (`scripts/evaluate_external.py`)
 
-1. **`--confirm-external` flag required** — exits if absent.
-2. **SHA-256 checkpoint verification** — each `best.pt` hash must match `FROZEN_HASHES`.
-3. **Clean git working tree** — `assert_working_tree_clean()` check.
-4. **No overwriting** — exits if any target result file already exists.
-5. **Temperature reuse** — reads existing `temperature.json` per model; exits if missing.
-6. **One pass per candidate** — evaluates each candidate exactly once per evaluation set.
+1. **`--confirm-external` flag required** â€” exits if absent.
+2. **SHA-256 checkpoint verification** â€” each `best.pt` hash must match `FROZEN_HASHES`.
+3. **Clean git working tree** â€” `assert_working_tree_clean()` check.
+4. **No overwriting** â€” exits if any target result file already exists.
+5. **Temperature reuse** â€” reads existing `temperature.json` per model; exits if missing.
+6. **One pass per candidate** â€” evaluates each candidate exactly once per evaluation set.
 
 ### Result file naming
 
@@ -428,7 +428,7 @@ option used, radiograph count, final n per grade, and all metrics with bootstrap
 
 ### Script
 
-`scripts/evaluate_external.py` — to be written and committed **before** any model run.
+`scripts/evaluate_external.py` â€” to be written and committed **before** any model run.
 
 ---
 
@@ -437,7 +437,7 @@ option used, radiograph count, final n per grade, and all metrics with bootstrap
 External results are:
 
 - Supplementary to the primary (OAI-derived) test set results, not a replacement.
-- Domain gap noted: external images are thin strips (≈ 300 × 162 px); training images
+- Domain gap noted: external images are thin strips (â‰ˆ 300 Ã— 162 px); training images
   are full or near-full knee radiographs.
 - Not used to generalise beyond these two datasets.
 - Not used to select, modify, or retrain any model.
@@ -463,14 +463,14 @@ External results are:
 
 ---
 
-## Deviation record — 2026-11-17
+## Deviation record â€” 2026-11-17
 
 **Event:** External evaluation run crashed in `_build_sa3` before any model
 ran on external data.
 
 **Error:** `np.stack(thumbs)` raised "all input arrays must have the same
 shape" because images of different sizes or channel counts produced ravel
-vectors of different lengths after the 128×128 thumbnail resize.
+vectors of different lengths after the 128Ã—128 thumbnail resize.
 
 **Fix:** After `cv2.resize`, explicitly convert the thumbnail to 2D grayscale
 (`cv2.cvtColor` if `ndim==3`) before `ravel()`. Only `_build_sa3` was
@@ -482,12 +482,12 @@ crash. The external evaluation protocol remains valid and frozen.
 
 **Evaluation-code commit hash:** `f9787cd`
 
-**Addendum to above deviation — load_as_uint8 2-D guarantee:**
+**Addendum to above deviation â€” load_as_uint8 2-D guarantee:**
 During `--build-sets-only` exercise, `pad_black_to_square` failed with
 `ValueError: could not broadcast input array from shape (161,640,3)` because
 `load_as_uint8` returned a 3-D array for one image (OpenCV returned 3-channel
 even though the image is visually grayscale). Fixed by strengthening the
-`load_as_uint8` contract: it now always returns a 2-D (H × W) uint8 array,
+`load_as_uint8` contract: it now always returns a 2-D (H Ã— W) uint8 array,
 applying `cv2.cvtColor(BGR2GRAY)` for any ndim==3 output regardless of dtype.
 Three new unit tests added: grayscale, RGB, RGBA inputs all return 2-D.
 Only `load_as_uint8` and its docstring changed; no protocol or set definition
@@ -495,12 +495,12 @@ changed.
 
 ---
 
-## Deviation record — 2026-11-25: consistency-test tolerance and test design
+## Deviation record â€” 2026-11-25: consistency-test tolerance and test design
 
 **Date:** 2026-11-25
-**Commit:** `99dab72` (tolerance note in docs) → `f9787cd` (test rewrite)
+**Commit:** `99dab72` (tolerance note in docs) â†’ `f9787cd` (test rewrite)
 
-### (a) Tolerance relaxed: 1e-5 → 2e-5
+### (a) Tolerance relaxed: 1e-5 â†’ 2e-5
 
 The original Part 1 requirement stated "logits equal within 1e-5".
 The implemented tolerance in `tests/test_consistency_external.py` is **2e-5**.
@@ -522,7 +522,7 @@ arr = pil_arr.astype(np.float32) / 255.0
 arr = (arr - mean) / std
 std_t = torch.tensor(arr.transpose(2, 0, 1)).unsqueeze(0)
 ```
-This is mathematically equivalent for 224×224 uint8 grayscale images (the two
+This is mathematically equivalent for 224Ã—224 uint8 grayscale images (the two
 paths produce bit-identical inputs), but the test does **not** exercise the
 Albumentations code path end-to-end.
 
@@ -560,7 +560,7 @@ authoritative consistency verification.
 
 ---
 
-## Deviation record — 2026-11-25: --all-candidates evaluated non-declared candidate
+## Deviation record â€” 2026-11-25: --all-candidates evaluated non-declared candidate
 
 **Date:** 2026-11-25. **First-run commit:** ee6fc66. **Fix commit:** _541ec23_
 
@@ -600,7 +600,7 @@ and metrics unchanged.
 
 ## Deviation record -- 2026-11-28: UnboundLocalError at startup, no model ran
 
-**Date:** 2026-11-28. **Crashed commit:** d47c58a. **Fix commit:** _(to be filled after commit)_
+**Date:** 2026-11-28. **Crashed commit:** d47c58a. **Fix commit:** _6143fab_
 
 ### What happened
 
@@ -629,3 +629,4 @@ and exits 0 without scoring any image.
 
 This was the second crash before any external image was scored. The external evaluation
 run remains pending.
+
