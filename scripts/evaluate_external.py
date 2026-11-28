@@ -708,7 +708,99 @@ def parse_args():
                        "No model, no result files. "
                        "Verifies counts match docs/external_protocol.md."
                    ))
+    p.add_argument("--check-only", action="store_true",
+                   help=(
+                       "Run clean-tree, manifest, checkpoint-hash and set-building "
+                       "checks for all 10 declared candidates; resolve temperature files; "
+                       "print output folders; exit 0 without loading any model or scoring "
+                       "any image."
+                   ))
     return p.parse_args()
+
+
+def _do_check_only() -> None:
+    """--check-only: exercise all startup checks without scoring any image.
+
+    Verifies: clean working tree, manifest, all 9 checkpoint hashes,
+    temperature files for all 9 single-model tags, ensemble temperature,
+    evaluation sets (hashes all 3,300 external images), and lists all
+    10 declared candidates with their output folders. Exits 0 on success.
+    Never loads a model; never scores an image.
+    """
+    print("[CHECK-ONLY] Starting pre-flight checks (no model, no scoring).")
+
+    print("[CHECK] Working tree...")
+    assert_working_tree_clean()
+    print("  [OK] Clean.")
+
+    print("[CHECK] Manifest...")
+    verify_manifest()
+
+    print(f"[CHECK] {len(FROZEN_HASHES)} checkpoint hash(es)...")
+    for tag in FROZEN_HASHES:
+        verify_checkpoint(tag)
+        print(f"  [OK] {tag}")
+
+    print("[CHECK] Temperature files (single models)...")
+    for tag in FROZEN_HASHES:
+        load_temperature(tag)
+
+    print("[CHECK] Ensemble temperature file...")
+    load_ensemble_temperature()
+
+    print("[SETS] Building evaluation sets (hashes all external images)...")
+    if not AUDIT_JSON.exists():
+        print(f"[ERROR] Audit JSON not found: {AUDIT_JSON}")
+        sys.exit(1)
+    audit = json.loads(AUDIT_JSON.read_text())
+    all_sets = build_evaluation_sets(audit)
+    SET_NAMES_6 = ["primary", "e1_secondary", "e2_secondary", "sa1", "sa2", "sa3"]
+    set_display = {
+        "primary":      all_sets["primary"],
+        "e1_secondary": all_sets["e1_secondary"],
+        "e2_secondary": all_sets["e2_secondary"],
+        "sa1":          all_sets["sa1"],
+        "sa2":          all_sets["primary"],   # same radiographs, centre-crop geometry
+        "sa3":          all_sets["sa3"],
+    }
+    for name in SET_NAMES_6:
+        print(f"  {name}: {len(set_display[name])} images")
+
+    _ENSEMBLE_TAGS_CHECK = [
+        "densenet121_base_s42", "densenet121_base_s43", "densenet121_base_s44"
+    ]
+    _declared_candidates_check = [
+        ("densenet121_base_s42",    ["densenet121_base_s42"],    False),
+        ("densenet121_base_s43",    ["densenet121_base_s43"],    False),
+        ("densenet121_base_s44",    ["densenet121_base_s44"],    False),
+        ("densenet121_ensemble",    _ENSEMBLE_TAGS_CHECK,        True),
+        ("resnet50_base_s42",       ["resnet50_base_s42"],       False),
+        ("resnet50_base_s43",       ["resnet50_base_s43"],       False),
+        ("resnet50_base_s44",       ["resnet50_base_s44"],       False),
+        ("efficientnet_b0_base_s42", ["efficientnet_b0_base_s42"], False),
+        ("efficientnet_b0_base_s43", ["efficientnet_b0_base_s43"], False),
+        ("efficientnet_b0_base_s44", ["efficientnet_b0_base_s44"], False),
+    ]
+    protocol_dir = RESULTS_EXT_DIR / "protocol_candidates"
+    print(f"[CANDIDATES] {len(_declared_candidates_check)} declared candidates:")
+    for label, cand_tags, is_ens in _declared_candidates_check:
+        out_base = protocol_dir / label
+        done_sets = [n for n in SET_NAMES_6 if (out_base / f"{n}.json").exists()]
+        status = f"{len(done_sets)}/6 sets done" if done_sets else "not started"
+        ens_str = " [ensemble]" if is_ens else ""
+        print(
+            f"  {label}{ens_str}  ->  "
+            f"{out_base.relative_to(PROJECT_ROOT)}  ({status})"
+        )
+
+    print(
+        f"\n[CHECK-ONLY] All checks passed. "
+        f"{len(_declared_candidates_check)} candidates, "
+        f"{len(FROZEN_HASHES)} hashes, "
+        f"{len(SET_NAMES_6)} sets. "
+        "Exit 0."
+    )
+    sys.exit(0)
 
 
 def _run_single_or_ensemble(
@@ -927,6 +1019,10 @@ def main():
         _do_dry_run_val(args)
         return
 
+    if args.check_only:
+        _do_check_only()
+        return  # _do_check_only calls sys.exit(0); this is a safety fallback
+
     if not args.confirm_external:
         print(
             "[SAFE MODE] No --confirm-external flag given.\n"
@@ -955,8 +1051,18 @@ def main():
     print("  [OK] Clean.")
     print("[CHECK] Manifest...")
     verify_manifest()
-    print(f"[CHECK] {len(tags)} checkpoint hash(es)...")
-    for tag in tags:
+
+    # Checkpoint hash check: collect all unique tags that will actually be loaded.
+    # For --all-candidates the per-candidate list is built below; for --ensemble
+    # and --tag the tags variable is already set.
+    if args.all_candidates:
+        # Build DECLARED_CANDIDATES here just to enumerate tags for hash check.
+        _ens_tags_check = ["densenet121_base_s42", "densenet121_base_s43", "densenet121_base_s44"]
+        _all_tags_check = list(FROZEN_HASHES.keys())   # all 9
+    else:
+        _all_tags_check = tags
+    print(f"[CHECK] {len(_all_tags_check)} checkpoint hash(es)...")
+    for tag in _all_tags_check:
         verify_checkpoint(tag)
         print(f"  [OK] {tag}")
 
@@ -1042,7 +1148,8 @@ def main():
         )
 
     print("\n[DONE] External evaluation complete.")
-    print(f"  Results: {out_base.relative_to(PROJECT_ROOT)}/")
+    if candidates_to_run:
+        print(f"  Results: {protocol_dir.relative_to(PROJECT_ROOT)}/")
     print("  DISCLAIMER: Research prototype. NOT a diagnostic tool.")
 
 

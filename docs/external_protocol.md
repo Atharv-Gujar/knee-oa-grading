@@ -594,3 +594,38 @@ No model was re-trained or re-tuned. Protocol sets, preprocessing, thresholds
 and metrics unchanged.
 
 **Fix commit hash:** _(to be filled after commit)_
+
+
+---
+
+## Deviation record -- 2026-11-28: UnboundLocalError at startup, no model ran
+
+**Date:** 2026-11-28. **Crashed commit:** d47c58a. **Fix commit:** _(to be filled after commit)_
+
+### What happened
+
+Running `--all-candidates --confirm-external` crashed with:
+
+    UnboundLocalError: cannot access local variable 'tags'
+    at evaluate_external.py line 958
+
+No model ran on external data. No result file was written. Protocol integrity unaffected.
+
+### Root cause
+
+The `--all-candidates` branch (post 541ec23) set `tags_and_ensemble = None` but
+never assigned `tags`. The subsequent print at line 958 used `tags` unconditionally.
+
+### Fix
+
+Replaced the stale `tags` reference with `_all_tags_check` (all 9 FROZEN_HASHES keys
+for `--all-candidates`; the already-set `tags` for `--ensemble` and `--tag`).
+
+Also added `--check-only`: exercises all pre-flight startup checks (clean-tree,
+manifest, checkpoint hashes, temperature files, set building, candidate list)
+and exits 0 without scoring any image.
+
+### Consequence
+
+This was the second crash before any external image was scored. The external evaluation
+run remains pending.

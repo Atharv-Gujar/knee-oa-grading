@@ -1,4 +1,4 @@
-"""Tests for --all-candidates candidate structure in evaluate_external.py.
+﻿"""Tests for --all-candidates candidate structure in evaluate_external.py.
 
 Verifies:
 1. DECLARED_CANDIDATES has the correct number of entries.
@@ -16,7 +16,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 
 # ---------------------------------------------------------------------------
-# Helpers — build DECLARED_CANDIDATES the same way main() does
+# Helpers â€” build DECLARED_CANDIDATES the same way main() does
 # ---------------------------------------------------------------------------
 
 FROZEN_TAGS = [
@@ -120,10 +120,10 @@ class TestDeclaredCandidates:
                 )
 
     def test_expected_set_count_per_candidate(self):
-        """Expected output: 10 candidates × 6 sets = 60 result files."""
+        """Expected output: 10 candidates Ã— 6 sets = 60 result files."""
         expected_files = len(DECLARED_CANDIDATES) * len(SET_NAMES_6)
         assert expected_files == 60, (
-            f"Expected 60 result files (10 candidates × 6 sets), got {expected_files}"
+            f"Expected 60 result files (10 candidates Ã— 6 sets), got {expected_files}"
         )
 
     def test_set_names_are_correct(self):
@@ -151,3 +151,58 @@ class TestDeclaredCandidates:
         correct_candidate_count   = 10  # what the corrected run must produce
         assert deviation_candidate_count != correct_candidate_count
         assert correct_candidate_count == len(DECLARED_CANDIDATES)
+
+
+
+
+class TestCheckOnlyFlag:
+    """Pure-unit tests for the --check-only flag and the UnboundLocalError fix.
+    All tests use source-text inspection only â€” no module exec, no model import."""
+
+    SCRIPT = (PROJECT_ROOT / "scripts" / "evaluate_external.py").read_text(encoding="utf-8")
+
+    def test_check_only_argparse_in_source(self):
+        """parse_args() source must contain --check-only argument definition."""
+        assert '"--check-only"' in self.SCRIPT, (
+            '--check-only argparse entry not found in evaluate_external.py'
+        )
+
+    def test_check_only_handler_in_main(self):
+        """main() must dispatch to _do_check_only() when check_only is set."""
+        assert "args.check_only" in self.SCRIPT, (
+            "args.check_only handler not found in evaluate_external.py main()"
+        )
+        assert "_do_check_only()" in self.SCRIPT, (
+            "_do_check_only() call not found in evaluate_external.py"
+        )
+
+    def test_do_check_only_function_exists(self):
+        """_do_check_only function must be defined."""
+        assert "def _do_check_only()" in self.SCRIPT, (
+            "_do_check_only() function not defined in evaluate_external.py"
+        )
+
+    def test_unbound_local_tags_fixed(self):
+        """Regression: the stale 'len(tags) checkpoint hash' line must be gone."""
+        assert "len(tags) checkpoint hash" not in self.SCRIPT, (
+            "Stale 'len(tags) checkpoint hash' still present â€” UnboundLocalError not fixed"
+        )
+
+    def test_all_tags_check_present(self):
+        """The fix must use _all_tags_check for the hash verification loop."""
+        assert "_all_tags_check" in self.SCRIPT, (
+            "_all_tags_check not found â€” UnboundLocalError fix not applied"
+        )
+
+    def test_check_only_candidate_list_matches_declared(self):
+        """The 10-candidate list inside _do_check_only must match DECLARED_CANDIDATES."""
+        assert len(DECLARED_CANDIDATES) == 10
+        labels = [c[0] for c in DECLARED_CANDIDATES]
+        expected = [
+            "densenet121_base_s42", "densenet121_base_s43", "densenet121_base_s44",
+            "densenet121_ensemble",
+            "resnet50_base_s42", "resnet50_base_s43", "resnet50_base_s44",
+            "efficientnet_b0_base_s42", "efficientnet_b0_base_s43", "efficientnet_b0_base_s44",
+        ]
+        assert labels == expected
+

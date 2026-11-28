@@ -306,3 +306,71 @@ Rewrote the --all-candidates path to loop over DECLARED_CANDIDATES:
 Each candidate writes to outputs/results/external/protocol_candidates/<label>/.
 Per-candidate: atomic writes, skip-if-done, clean orphan .tmp files.
 New test: tests/test_all_candidates_structure.py (10 tests).
+
+
+---
+
+## Deviation record — 2026-11-28: UnboundLocalError at startup, no model ran
+
+**Date:** 2026-11-28. **Crashed commit:** d47c58a (HEAD before fix).
+**Fix commit:** _(to be filled after commit)_
+
+### What happened
+
+Running `--all-candidates --confirm-external` crashed at startup with:
+
+```
+UnboundLocalError: cannot access local variable 'tags' at
+evaluate_external.py line 958 (print(f"[CHECK] {len(tags)} checkpoint hash(es)..."))
+```
+
+No model was loaded. No external image was scored. No result file was written.
+Protocol integrity is unaffected.
+
+### Root cause
+
+After the first-deviation fix (commit 541ec23), the `--all-candidates` branch at
+line 944 set only `tags_and_ensemble = None` (the per-candidate loop variable) but
+never assigned the `tags` variable. Line 958, which was left over from the pre-fix
+single-candidate path, referenced `tags` unconditionally:
+
+```python
+# line 944-951 (post 541ec23):
+if args.all_candidates:
+    tags_and_ensemble = None     # <- only this assigned
+elif args.ensemble:
+    tags = ALL_CANDIDATE_TAGS[:3]
+    is_ensemble = True
+else:
+    tags = [args.tag]
+    is_ensemble = False
+
+# line 958 (pre-fix of this bug):
+print(f"[CHECK] {len(tags)} checkpoint hash(es)...")  # <- tags never set for all_candidates
+```
+
+### Fix
+
+Replaced the stale `len(tags)` / `for tag in tags` block with `_all_tags_check`,
+built correctly for all three branches:
+
+- `--all-candidates`: `list(FROZEN_HASHES.keys())` (all 9 tags)
+- `--ensemble` / `--tag`: the already-set `tags` variable
+
+Also added `--check-only` flag: runs clean-tree, manifest, checkpoint-hash
+and set-building checks for all 10 declared candidates, resolves temperature
+files, prints output folders, and exits 0 without loading any model or scoring
+any image.
+
+### Verification
+
+`--check-only` exits 0 and prints:
+- 10 declared candidates and their output folder paths
+- 9 checkpoint hashes verified
+- 6 evaluation sets with sizes
+- Temperature files for all 9 single models + ensemble temperature
+
+A validation rehearsal (one candidate, 50 images, temp folder outside
+`outputs/results/external/`) confirmed atomic writes and skip logic.
+Temp folder deleted after verification.
+
