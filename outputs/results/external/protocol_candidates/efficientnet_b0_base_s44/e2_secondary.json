@@ -1,0 +1,66 @@
+{
+  "set_name": "e2_secondary",
+  "n": 1577,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "efficientnet_b0_base_s44"
+  ],
+  "is_ensemble": false,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.1791044776119403,
+        "1": 0.022916666666666665,
+        "2": 0.634703196347032,
+        "3": 0.3842364532019704,
+        "4": 0.36893203883495146
+      },
+      "balanced_accuracy": 0.31797856653251216,
+      "macro_f1": 0.26949572903163144,
+      "qwk": 0.4054142676308926,
+      "mae": 1.1058972733037413,
+      "within_one_accuracy": 0.6670894102726697,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9270833333333334,
+        "specificity": 0.1791044776119403,
+        "auc": 0.27734985785358923
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9506369426751592,
+        "specificity": 0.17702845100105374,
+        "auc": 0.7519648574094084
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.2944189545048335,
+        "hi": 0.34184072297161117
+      },
+      "macro_f1": {
+        "lo": 0.24686005092781482,
+        "hi": 0.29094748082744637
+      },
+      "qwk": {
+        "lo": 0.3723383507398057,
+        "hi": 0.4387275075098758
+      },
+      "mae": {
+        "lo": 1.067850348763475,
+        "hi": 1.1452124286620164
+      },
+      "within_one_accuracy": {
+        "lo": 0.6429771718452758,
+        "hi": 0.6899175649968294
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

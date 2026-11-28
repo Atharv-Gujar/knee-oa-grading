@@ -1,0 +1,66 @@
+{
+  "set_name": "e1_secondary",
+  "n": 1576,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "densenet121_base_s44"
+  ],
+  "is_ensemble": false,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.17118997912317327,
+        "1": 0.06823027718550106,
+        "2": 0.3470319634703196,
+        "3": 0.5123152709359606,
+        "4": 0.470873786407767
+      },
+      "balanced_accuracy": 0.3139282554245443,
+      "macro_f1": 0.2825916364683811,
+      "qwk": 0.43690604921003384,
+      "mae": 1.1383248730964468,
+      "within_one_accuracy": 0.6402284263959391,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.929637526652452,
+        "specificity": 0.17118997912317327,
+        "auc": 0.1910697036736983
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.8949044585987261,
+        "specificity": 0.26371308016877637,
+        "auc": 0.7085684914939934
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.28962558793611404,
+        "hi": 0.33681811928933525
+      },
+      "macro_f1": {
+        "lo": 0.26080899187509676,
+        "hi": 0.30260870084156033
+      },
+      "qwk": {
+        "lo": 0.4058029863405971,
+        "hi": 0.46714453231553615
+      },
+      "mae": {
+        "lo": 1.101522842639594,
+        "hi": 1.1795685279187818
+      },
+      "within_one_accuracy": {
+        "lo": 0.6154822335025381,
+        "hi": 0.6624365482233503
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

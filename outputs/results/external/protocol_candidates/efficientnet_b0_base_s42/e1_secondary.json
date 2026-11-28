@@ -1,0 +1,66 @@
+{
+  "set_name": "e1_secondary",
+  "n": 1576,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "efficientnet_b0_base_s42"
+  ],
+  "is_ensemble": false,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.21294363256784968,
+        "1": 0.11727078891257996,
+        "2": 0.4977168949771689,
+        "3": 0.43842364532019706,
+        "4": 0.2815533980582524
+      },
+      "balanced_accuracy": 0.30958167196720965,
+      "macro_f1": 0.27862108544419467,
+      "qwk": 0.44636984093394705,
+      "mae": 1.0710659898477157,
+      "within_one_accuracy": 0.6979695431472082,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.8891257995735607,
+        "specificity": 0.21294363256784968,
+        "auc": 0.2816457527453695
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9044585987261147,
+        "specificity": 0.37236286919831224,
+        "auc": 0.7968619823161064
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.28422116816175325,
+        "hi": 0.33438037814991795
+      },
+      "macro_f1": {
+        "lo": 0.25438908619430717,
+        "hi": 0.3017592274990897
+      },
+      "qwk": {
+        "lo": 0.41148244952205404,
+        "hi": 0.48002291264041796
+      },
+      "mae": {
+        "lo": 1.0310913705583757,
+        "hi": 1.1116751269035532
+      },
+      "within_one_accuracy": {
+        "lo": 0.6751110406091371,
+        "hi": 0.7195431472081218
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

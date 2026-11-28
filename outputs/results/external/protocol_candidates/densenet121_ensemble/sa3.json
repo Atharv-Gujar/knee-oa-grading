@@ -1,0 +1,68 @@
+{
+  "set_name": "sa3",
+  "n": 1233,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "densenet121_base_s42",
+    "densenet121_base_s43",
+    "densenet121_base_s44"
+  ],
+  "is_ensemble": true,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.20186335403726707,
+        "1": 0.04600484261501211,
+        "2": 0.25625,
+        "3": 0.583941605839416,
+        "4": 0.5920398009950248
+      },
+      "balanced_accuracy": 0.336019920697344,
+      "macro_f1": 0.28954784479650886,
+      "qwk": 0.4265376811929614,
+      "mae": 1.186536901865369,
+      "within_one_accuracy": 0.6074614760746148,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9225181598062954,
+        "specificity": 0.20186335403726707,
+        "auc": 0.17562750966267127
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.929718875502008,
+        "specificity": 0.21904761904761905,
+        "auc": 0.7721225036199219
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.3091062815081224,
+        "hi": 0.36380387763318295
+      },
+      "macro_f1": {
+        "lo": 0.2674343266859078,
+        "hi": 0.3121173723841423
+      },
+      "qwk": {
+        "lo": 0.3877080330415669,
+        "hi": 0.46284226170966514
+      },
+      "mae": {
+        "lo": 1.1338199513381995,
+        "hi": 1.235198702351987
+      },
+      "within_one_accuracy": {
+        "lo": 0.5814882400648823,
+        "hi": 0.635036496350365
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

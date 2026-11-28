@@ -1,0 +1,68 @@
+{
+  "set_name": "primary",
+  "n": 1566,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "densenet121_base_s42",
+    "densenet121_base_s43",
+    "densenet121_base_s44"
+  ],
+  "is_ensemble": true,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.2302771855010661,
+        "1": 0.05543710021321962,
+        "2": 0.2465753424657534,
+        "3": 0.5221674876847291,
+        "4": 0.5922330097087378
+      },
+      "balanced_accuracy": 0.3293380251147012,
+      "macro_f1": 0.29640888008558963,
+      "qwk": 0.4158291819322315,
+      "mae": 1.1934865900383143,
+      "within_one_accuracy": 0.6002554278416348,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9125799573560768,
+        "specificity": 0.2302771855010661,
+        "auc": 0.1672614690786094
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.8805732484076433,
+        "specificity": 0.2601279317697228,
+        "auc": 0.7620496244890199
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.3054952396524791,
+        "hi": 0.3532800121039643
+      },
+      "macro_f1": {
+        "lo": 0.2757663653140965,
+        "hi": 0.3156352664931406
+      },
+      "qwk": {
+        "lo": 0.3815289542434556,
+        "hi": 0.44952751298905474
+      },
+      "mae": {
+        "lo": 1.148770753512133,
+        "hi": 1.2381864623243934
+      },
+      "within_one_accuracy": {
+        "lo": 0.5747126436781609,
+        "hi": 0.623882503192848
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

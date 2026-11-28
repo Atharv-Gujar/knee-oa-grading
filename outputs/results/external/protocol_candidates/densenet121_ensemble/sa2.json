@@ -1,0 +1,68 @@
+{
+  "set_name": "sa2",
+  "n": 1566,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "densenet121_base_s42",
+    "densenet121_base_s43",
+    "densenet121_base_s44"
+  ],
+  "is_ensemble": true,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.5309168443496801,
+        "1": 0.021321961620469083,
+        "2": 0.4703196347031963,
+        "3": 0.7044334975369458,
+        "4": 0.2669902912621359
+      },
+      "balanced_accuracy": 0.39879644589448543,
+      "macro_f1": 0.33632831346193814,
+      "qwk": 0.6114234108041359,
+      "mae": 0.8767560664112388,
+      "within_one_accuracy": 0.7873563218390804,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.7633262260127932,
+        "specificity": 0.5309168443496801,
+        "auc": 0.2801269315924187
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9044585987261147,
+        "specificity": 0.4445628997867804,
+        "auc": 0.8539343772493312
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.37465503836330144,
+        "hi": 0.42248400394003277
+      },
+      "macro_f1": {
+        "lo": 0.31398635507765243,
+        "hi": 0.3579263961518451
+      },
+      "qwk": {
+        "lo": 0.5814813675441561,
+        "hi": 0.6406320977372085
+      },
+      "mae": {
+        "lo": 0.8390804597701149,
+        "hi": 0.9144476372924648
+      },
+      "within_one_accuracy": {
+        "lo": 0.7669220945083014,
+        "hi": 0.8077905491698595
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

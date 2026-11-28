@@ -1,0 +1,66 @@
+{
+  "set_name": "e1_secondary",
+  "n": 1576,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "efficientnet_b0_base_s44"
+  ],
+  "is_ensemble": false,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.17536534446764093,
+        "1": 0.023454157782515993,
+        "2": 0.634703196347032,
+        "3": 0.3842364532019704,
+        "4": 0.36893203883495146
+      },
+      "balanced_accuracy": 0.31733823812682216,
+      "macro_f1": 0.26881417704378385,
+      "qwk": 0.4032894087251305,
+      "mae": 1.1123096446700507,
+      "within_one_accuracy": 0.6605329949238579,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9253731343283582,
+        "specificity": 0.17536534446764093,
+        "auc": 0.2739315649607613
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9506369426751592,
+        "specificity": 0.17721518987341772,
+        "auc": 0.7517771238141311
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.2933004067696583,
+        "hi": 0.34174144062639444
+      },
+      "macro_f1": {
+        "lo": 0.24661819954460118,
+        "hi": 0.29053962044580806
+      },
+      "qwk": {
+        "lo": 0.3690810954647741,
+        "hi": 0.43756509565925306
+      },
+      "mae": {
+        "lo": 1.0742385786802031,
+        "hi": 1.1535532994923858
+      },
+      "within_one_accuracy": {
+        "lo": 0.6357868020304569,
+        "hi": 0.6833756345177665
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

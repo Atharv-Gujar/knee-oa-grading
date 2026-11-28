@@ -1,0 +1,66 @@
+{
+  "set_name": "sa3",
+  "n": 1233,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "resnet50_base_s43"
+  ],
+  "is_ensemble": false,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.2111801242236025,
+        "1": 0.004842615012106538,
+        "2": 0.51875,
+        "3": 0.6496350364963503,
+        "4": 0.527363184079602
+      },
+      "balanced_accuracy": 0.3823541919623323,
+      "macro_f1": 0.30671754575878113,
+      "qwk": 0.45886433312383346,
+      "mae": 1.0908353609083536,
+      "within_one_accuracy": 0.6545012165450121,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9636803874092009,
+        "specificity": 0.2111801242236025,
+        "auc": 0.21260132645541635
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9779116465863453,
+        "specificity": 0.12653061224489795,
+        "auc": 0.7806518591372291
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.355436938256321,
+        "hi": 0.40933750849747946
+      },
+      "macro_f1": {
+        "lo": 0.28486532159828243,
+        "hi": 0.3293072881606709
+      },
+      "qwk": {
+        "lo": 0.42262746361187375,
+        "hi": 0.4924673934898922
+      },
+      "mae": {
+        "lo": 1.0454176804541768,
+        "hi": 1.1346309813463098
+      },
+      "within_one_accuracy": {
+        "lo": 0.6285482562854826,
+        "hi": 0.681265206812652
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}

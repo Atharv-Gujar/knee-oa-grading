@@ -1,0 +1,66 @@
+{
+  "set_name": "e1_secondary",
+  "n": 1576,
+  "commit": "e1cbad7",
+  "timestamp_utc": "2026-11-28T05:29:03.157243+00:00",
+  "manifest_sha256": "e278d8b5b559bd6b4aa78786778e0030361e37b75efa33b1f2ee718d3b273567",
+  "manifest_freeze": "2026-11-17T12:17:00Z",
+  "tags": [
+    "resnet50_base_s43"
+  ],
+  "is_ensemble": false,
+  "metrics": {
+    "point": {
+      "per_class_recall": {
+        "0": 0.23382045929018788,
+        "1": 0.006396588486140725,
+        "2": 0.5388127853881278,
+        "3": 0.625615763546798,
+        "4": 0.5339805825242718
+      },
+      "balanced_accuracy": 0.3877252358471053,
+      "macro_f1": 0.32366341869492476,
+      "qwk": 0.4600160758007342,
+      "mae": 1.0786802030456852,
+      "within_one_accuracy": 0.6459390862944162,
+      "early_oa_kl0v1": {
+        "sensitivity": 0.9658848614072495,
+        "specificity": 0.23382045929018788,
+        "auc": 0.19329982951333402
+      },
+      "early_oa_kl01v2p": {
+        "sensitivity": 0.9729299363057324,
+        "specificity": 0.15084388185654007,
+        "auc": 0.7771876427745974
+      }
+    },
+    "bootstrap_95ci": {
+      "balanced_accuracy": {
+        "lo": 0.36376727940548337,
+        "hi": 0.41137368868905655
+      },
+      "macro_f1": {
+        "lo": 0.3027945759899164,
+        "hi": 0.3437497047411953
+      },
+      "qwk": {
+        "lo": 0.42971461666086164,
+        "hi": 0.4900396518895541
+      },
+      "mae": {
+        "lo": 1.0367861675126904,
+        "hi": 1.1199238578680204
+      },
+      "within_one_accuracy": {
+        "lo": 0.6218274111675127,
+        "hi": 0.6700666243654821
+      }
+    },
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_unit": "radiograph_content_sha256",
+    "note": "No patient IDs; CIs may be too narrow."
+  },
+  "protocol_version": "v6",
+  "note": "Research prototype. NOT a diagnostic tool. Do NOT compare these numbers directly with main test-set results (different dataset, preprocessing, class distribution)."
+}
