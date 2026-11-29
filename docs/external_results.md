@@ -375,7 +375,7 @@ balanced accuracy, macro-F1, QWK, MAE and within-one accuracy only.
 | efficientnet_b0_base_s44 | 0.1791 | 0.0235 | 0.6347 | 0.3842 | 0.3689 |
 
 **Observation (no causal claim):** KL1 recall is near zero for most candidates.
-On the main OAI test set KL1 recall ranges 0.21–0.33; on this external set it
+On the main OAI test set KL1 recall ranges 0.18–0.40 (corrected; source: `metrics_test.json`); on this external set it
 ranges 0.004–0.117. The class-distribution difference (primary set: 469/469/219/203/206
 vs OAI test: 328/153/212/106/27) means balanced accuracy is computed over a
 different grade mix and the figures are not directly comparable.
@@ -507,35 +507,50 @@ has limited effect on aggregate metrics at this group size.
 
 ### §2.5 — Comparison with main test set
 
-> [!NOTE]
-> The main test set is from the OAI-derived split (n=826). The external dataset
-> is Gornale & Patravali 2020. These differ in image source, preprocessing,
-> class distribution and labelling conventions. Numbers are **not directly
-> comparable**; this table is provided for context only.
+> [!WARNING]
+> **Correction (2026-11-29):** The per-candidate table and architecture means in
+> this section were rewritten after a data-source error was found.
+> The original table (committed in `3c633d1`) read per-candidate metrics from
+> `outputs/runs/*/metrics.json`, which is the **validation-set** metrics file
+> written during training. The correct file is `outputs/runs/*/metrics_test.json`.
+> The two files have different keys (`quadratic_weighted_kappa` vs `qwk`) and
+> different numerical values; using the wrong file produced systematically lower
+> Macro-F1 and QWK figures and incorrect per-class recalls.
+> The KL1 recall range quoted in §2.3 as "0.21–0.33" was also derived from the
+> wrong file; the correct range (all 9 models, `metrics_test.json`) is **0.18–0.40**.
+> The table and all derived figures below have been replaced with values from
+> `metrics_test.json`. No model was re-run. The external results (§2.1–§2.4) are
+> unaffected.
 
-**Main test-set metrics (OAI-derived, n=826, 9 single-model candidates, evaluated once):**
+> [!NOTE]
+> The main test set is from the OAI-derived split (n=1 656, `data/raw/test/`). The
+> external dataset is Gornale & Patravali 2020 (n=1 566 primary set). These differ
+> in image source, preprocessing, class distribution and labelling conventions.
+> Numbers are **not directly comparable**; this table is provided for context only.
+
+**Main test-set metrics (OAI-derived, n=1 656, 9 single-model candidates, source: `metrics_test.json`):**
 
 | Candidate | Macro-F1 | QWK | MAE | W1 | KL0 recall | KL1 recall | KL2 recall | KL3 recall | KL4 recall |
 |---|---|---|---|---|---|---|---|---|---|
-| densenet121_base_s42 | 0.6648 | 0.8084 | 0.4116 | 0.9370 | 0.7774 | 0.2876 | 0.6887 | 0.6509 | 0.9259 |
-| densenet121_base_s43 | 0.6674 | 0.7955 | 0.4153 | 0.9274 | 0.7866 | 0.3137 | 0.6887 | 0.6792 | 0.7407 |
-| densenet121_base_s44 | 0.6705 | 0.8051 | 0.4140 | 0.9358 | 0.7744 | 0.3333 | 0.6368 | 0.7075 | 0.8889 |
-| resnet50_base_s42 | 0.6657 | 0.7921 | 0.4262 | 0.9189 | 0.8110 | 0.2157 | 0.6792 | 0.7170 | 0.8889 |
-| resnet50_base_s43 | 0.6694 | 0.7869 | 0.4310 | 0.9153 | 0.7896 | 0.2614 | 0.6792 | 0.7075 | 0.8889 |
-| resnet50_base_s44 | 0.6522 | 0.7944 | 0.4237 | 0.9177 | 0.8323 | 0.2092 | 0.6934 | 0.6604 | 0.8889 |
-| efficientnet_b0_base_s42 | 0.6209 | 0.7409 | 0.5024 | 0.8898 | 0.7287 | 0.2810 | 0.6132 | 0.6698 | 0.8519 |
-| efficientnet_b0_base_s43 | 0.6107 | 0.7301 | 0.5194 | 0.8910 | 0.7134 | 0.2941 | 0.5991 | 0.5943 | 0.8148 |
-| efficientnet_b0_base_s44 | 0.6447 | 0.7500 | 0.4782 | 0.8959 | 0.7591 | 0.3333 | 0.6085 | 0.6698 | 0.8519 |
+| densenet121_base_s42 | 0.6979 | 0.8423 | 0.3539 | 0.9583 | 0.7731 | 0.3818 | 0.7025 | 0.7982 | 0.7843 |
+| densenet121_base_s43 | 0.6912 | 0.8415 | 0.3599 | 0.9541 | 0.7700 | 0.3615 | 0.6890 | 0.8386 | 0.8235 |
+| densenet121_base_s44 | 0.6942 | 0.8321 | 0.3647 | 0.9499 | 0.7950 | 0.4020 | 0.6622 | 0.7848 | 0.7451 |
+| resnet50_base_s42 | 0.6547 | 0.8247 | 0.3859 | 0.9372 | 0.8482 | 0.1757 | 0.7025 | 0.7668 | 0.8235 |
+| resnet50_base_s43 | 0.6640 | 0.8140 | 0.3943 | 0.9275 | 0.8560 | 0.2466 | 0.6622 | 0.7399 | 0.8235 |
+| resnet50_base_s44 | 0.6705 | 0.8293 | 0.3756 | 0.9402 | 0.8513 | 0.2432 | 0.6846 | 0.7578 | 0.8235 |
+| efficientnet_b0_base_s42 | 0.6318 | 0.7768 | 0.4511 | 0.9149 | 0.8075 | 0.2534 | 0.5973 | 0.7220 | 0.6667 |
+| efficientnet_b0_base_s43 | 0.6341 | 0.7747 | 0.4559 | 0.9088 | 0.8153 | 0.2703 | 0.5727 | 0.7265 | 0.7647 |
+| efficientnet_b0_base_s44 | 0.6438 | 0.7830 | 0.4475 | 0.9149 | 0.7919 | 0.2568 | 0.5996 | 0.7489 | 0.7843 |
 
-*Note: no ensemble metrics.json is saved for the main test set.*
+DenseNet-121 ensemble (3 seeds, `ensemble_test.json`, n=1 656): Macro-F1 0.7095, QWK 0.8514, KL1 recall 0.3953.
 
-**Architecture means — main test set vs external primary set (Macro-F1 / QWK):**
+**Architecture means ± sample std (n=3 seeds) — main test set vs external primary set (Macro-F1 / QWK):**
 
 | Architecture | Test Macro-F1 | Ext Primary Macro-F1 | Test QWK | Ext Primary QWK |
 |---|---|---|---|---|
-| DenseNet-121 | 0.6676±0.0029 | 0.2899±0.0066 | 0.8030±0.0067 | 0.4155±0.0186 |
-| ResNet-50 | 0.6624±0.0091 | 0.3144±0.0237 | 0.7911±0.0038 | 0.4384±0.0397 |
-| EfficientNet-B0 | 0.6254±0.0174 | 0.2699±0.0093 | 0.7403±0.0100 | 0.3912±0.0677 |
+| DenseNet-121 | 0.6944±0.0033 | 0.2899±0.0066 | 0.8387±0.0057 | 0.4155±0.0186 |
+| ResNet-50 | 0.6631±0.0080 | 0.3144±0.0237 | 0.8227±0.0079 | 0.4384±0.0397 |
+| EfficientNet-B0 | 0.6366±0.0063 | 0.2699±0.0093 | 0.7781±0.0043 | 0.3912±0.0677 |
 
 **Possible contributors to the gap** (untested hypotheses — no causal claim):
 - Domain shift: OAI images are from a large US cohort with consistent acquisition;

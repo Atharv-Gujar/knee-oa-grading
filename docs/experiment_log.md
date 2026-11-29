@@ -374,4 +374,32 @@ A validation rehearsal (one candidate, 50 images, temp folder outside
 `outputs/results/external/`) confirmed atomic writes and skip logic.
 Temp folder deleted after verification.
 
+---
+
+## Correction: wrong metrics file used for main-test comparison (2026-11-29)
+
+**What happened:** Commit `3c633d1` (`docs: external_results.md — corrected per-candidate results …`)
+included a main test-set comparison table (§2.5) in `docs/external_results.md`. That table was
+populated by reading `outputs/runs/*/metrics.json` — the **validation-set** metrics file written
+by `src/train.py` during training — instead of `outputs/runs/*/metrics_test.json`, which holds the
+one-time test-set evaluation.
+
+The two files have different JSON keys (`quadratic_weighted_kappa` in `metrics.json`; `qwk` in
+`metrics_test.json`) and different numerical values. Using the wrong file produced:
+
+- Lower per-candidate Macro-F1 (e.g. DenseNet-121 s42 shown as 0.6648 instead of 0.6979)
+- Lower QWK (e.g. DenseNet-121 s42 shown as 0.8084 instead of 0.8423)
+- Wrong per-class recalls (KL1 range quoted as 0.21–0.33 instead of the correct 0.18–0.40)
+- Wrong architecture means (DenseNet-121 test mean shown as 0.6676±0.0029; correct: 0.6944±0.0033)
+
+No model was re-run. The external results (§2.1–§2.4) are unaffected; they were always read from
+the committed `outputs/results/external/protocol_candidates/` JSON files.
+
+**Fix:** `docs/external_results.md` §2.5 was rewritten with values from `metrics_test.json` and a
+visible `> [!WARNING]` Correction block explaining the error. The KL1 recall range in §2.3 was also
+corrected. This correction is committed separately from the erroneous commit.
+
+**Committed in:** see the correction commit immediately following `3c633d1`.
+
+
 
