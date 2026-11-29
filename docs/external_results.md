@@ -313,3 +313,308 @@ so channel order is not relevant for the external images.
 ---
 
 *Generated 2026-11-25. No model was retrained or retuned after seeing these results.*
+
+
+---
+
+## §2 — Corrected per-candidate results (protocol_candidates/, commit 6811504)
+
+> [!IMPORTANT]
+> The primary protocol was **not changed** after seeing any result. The sets,
+> preprocessing, thresholds, temperature files and all candidate definitions
+> are frozen at commit 4627160. These results were obtained after two startup
+> crashes (deviation runs documented in §0); the evaluation code at the time
+> of this run is commit 6143fab.
+
+**What ran:** 10 declared candidates (9 single models + DenseNet-121 3-seed
+ensemble) evaluated separately on all 6 protocol sets. Single models use their
+own `temperature.json`; the ensemble uses `ensemble_temperature.json` (T=1.3746).
+Atomic writes; skip-if-done. 60 JSON result files in
+`outputs/results/external/protocol_candidates/`.
+
+**Not saved in JSON files:** confusion matrices and predicted-class distributions
+were not written by the evaluator. They cannot be reported without re-running,
+which is not done here per instruction. Early-OA bootstrap CIs were also not
+saved (only point estimates).
+
+**Bootstrap CIs** (2000 samples, seed 42, stratified by content-SHA) cover
+balanced accuracy, macro-F1, QWK, MAE and within-one accuracy only.
+
+---
+
+### §2.1 — Primary set (n=1566, pad-black 224×224)
+
+#### Summary metrics with 95% bootstrap CIs
+
+| Candidate | BalAcc | 95% CI | Macro-F1 | 95% CI | QWK | 95% CI | MAE | W1 |
+|---|---|---|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.3329 | [0.3109, 0.3559] | 0.2955 | [0.2764, 0.3143] | 0.3997 | [0.3635, 0.4338] | 1.236 | 0.5932 |
+| densenet121_base_s43 | 0.3342 | [0.3109, 0.3566] | 0.2914 | [0.2709, 0.3116] | 0.4107 | [0.3802, 0.4404] | 1.202 | 0.5996 |
+| densenet121_base_s44 | 0.3138 | [0.2891, 0.3374] | 0.2826 | [0.2609, 0.3027] | 0.4360 | [0.4033, 0.4672] | 1.137 | 0.6411 |
+| densenet121_ensemble | 0.3293 | [0.3055, 0.3533] | 0.2964 | [0.2758, 0.3156] | 0.4158 | [0.3815, 0.4495] | 1.193 | 0.6003 |
+| resnet50_base_s42 | 0.3499 | [0.3251, 0.3740] | 0.2874 | [0.2667, 0.3056] | 0.3926 | [0.3628, 0.4230] | 1.215 | 0.5875 |
+| resnet50_base_s43 | 0.3878 | [0.3631, 0.4119] | 0.3244 | [0.3029, 0.3442] | 0.4620 | [0.4309, 0.4912] | 1.073 | 0.6501 |
+| resnet50_base_s44 | 0.3978 | [0.3738, 0.4223] | 0.3314 | [0.3093, 0.3524] | 0.4606 | [0.4295, 0.4910] | 1.077 | 0.6443 |
+| efficientnet_b0_base_s42 | 0.3096 | [0.2841, 0.3339] | 0.2791 | [0.2536, 0.3013] | 0.4502 | [0.4148, 0.4825] | 1.066 | 0.7011 |
+| efficientnet_b0_base_s43 | 0.3161 | [0.2920, 0.3411] | 0.2604 | [0.2402, 0.2799] | 0.3172 | [0.2830, 0.3510] | 1.356 | 0.5581 |
+| efficientnet_b0_base_s44 | 0.3181 | [0.2927, 0.3419] | 0.2701 | [0.2465, 0.2917] | 0.4062 | [0.3712, 0.4389] | 1.107 | 0.6648 |
+
+#### Per-class recall — primary set
+
+| Candidate | KL0 | KL1 | KL2 | KL3 | KL4 |
+|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.3006 | 0.0469 | 0.1644 | 0.4778 | 0.6748 |
+| densenet121_base_s43 | 0.1791 | 0.0533 | 0.2603 | 0.5911 | 0.5874 |
+| densenet121_base_s44 | 0.1706 | 0.0682 | 0.3470 | 0.5123 | 0.4709 |
+| densenet121_ensemble | 0.2303 | 0.0554 | 0.2466 | 0.5222 | 0.5922 |
+| resnet50_base_s42 | 0.2090 | 0.0043 | 0.3333 | 0.6059 | 0.5971 |
+| resnet50_base_s43 | 0.2388 | 0.0064 | 0.5388 | 0.6256 | 0.5291 |
+| resnet50_base_s44 | 0.2580 | 0.0064 | 0.5205 | 0.6650 | 0.5388 |
+| efficientnet_b0_base_s42 | 0.2132 | 0.1173 | 0.4977 | 0.4384 | 0.2816 |
+| efficientnet_b0_base_s43 | 0.2836 | 0.0192 | 0.2466 | 0.4877 | 0.5437 |
+| efficientnet_b0_base_s44 | 0.1791 | 0.0235 | 0.6347 | 0.3842 | 0.3689 |
+
+**Observation (no causal claim):** KL1 recall is near zero for most candidates.
+On the main OAI test set KL1 recall ranges 0.21–0.33; on this external set it
+ranges 0.004–0.117. The class-distribution difference (primary set: 469/469/219/203/206
+vs OAI test: 328/153/212/106/27) means balanced accuracy is computed over a
+different grade mix and the figures are not directly comparable.
+
+#### Early-OA metrics — primary set (point estimates only; no bootstrap CIs saved)
+
+| Candidate | KL0v1 Sens | KL0v1 Spec | KL0v1 AUC | KL01v2+ Sens | KL01v2+ Spec | KL01v2+ AUC |
+|---|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.8721 | 0.3006 | 0.2010 | 0.8519 | 0.3113 | 0.7314 |
+| densenet121_base_s43 | 0.9531 | 0.1791 | 0.1844 | 0.9650 | 0.2228 | 0.7853 |
+| densenet121_base_s44 | 0.9296 | 0.1706 | 0.1899 | 0.8949 | 0.2612 | 0.7075 |
+| densenet121_ensemble | 0.9126 | 0.2303 | 0.1673 | 0.8806 | 0.2601 | 0.7620 |
+| resnet50_base_s42 | 0.9701 | 0.2090 | 0.1938 | 0.9920 | 0.1247 | 0.7948 |
+| resnet50_base_s43 | 0.9659 | 0.2388 | 0.1922 | 0.9729 | 0.1525 | 0.7761 |
+| resnet50_base_s44 | 0.9680 | 0.2580 | 0.1919 | 0.9904 | 0.1535 | 0.7850 |
+| efficientnet_b0_base_s42 | 0.8891 | 0.2132 | 0.2789 | 0.9045 | 0.3742 | 0.7963 |
+| efficientnet_b0_base_s43 | 0.9126 | 0.2836 | 0.3159 | 0.9124 | 0.2271 | 0.7932 |
+| efficientnet_b0_base_s44 | 0.9254 | 0.1791 | 0.2731 | 0.9506 | 0.1791 | 0.7513 |
+
+**KL0v1 AUC note:** values in the range 0.17–0.32 indicate that KL1 images
+tend to rank *below* KL0 images for the KL1 score, i.e. the models predominantly
+predict KL0 for both groups. This reflects the near-zero KL1 recall seen above.
+Untested explanations: labelling convention differences between OAI and this dataset;
+class-distribution mismatch; domain shift in image characteristics.
+
+---
+
+### §2.2 — SA-2 set (n=1566, centre-crop 224×224, same radiographs as primary)
+
+#### Summary metrics with 95% bootstrap CIs
+
+| Candidate | BalAcc | 95% CI | Macro-F1 | 95% CI | QWK | 95% CI | MAE | W1 |
+|---|---|---|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.3903 | [0.3662, 0.4147] | 0.3423 | [0.3189, 0.3654] | 0.5738 | [0.5418, 0.6043] | 0.914 | 0.7733 |
+| densenet121_base_s43 | 0.4031 | [0.3786, 0.4274] | 0.3529 | [0.3293, 0.3749] | 0.6353 | [0.6067, 0.6634] | 0.857 | 0.7969 |
+| densenet121_base_s44 | 0.3701 | [0.3482, 0.3923] | 0.3044 | [0.2824, 0.3266] | 0.6033 | [0.5720, 0.6335] | 0.887 | 0.7957 |
+| densenet121_ensemble | 0.3988 | [0.3747, 0.4225] | 0.3363 | [0.3140, 0.3579] | 0.6114 | [0.5815, 0.6406] | 0.877 | 0.7874 |
+| resnet50_base_s42 | 0.3613 | [0.3360, 0.3846] | 0.3005 | [0.2796, 0.3189] | 0.5051 | [0.4716, 0.5370] | 1.068 | 0.6986 |
+| resnet50_base_s43 | 0.4078 | [0.3821, 0.4332] | 0.3518 | [0.3300, 0.3726] | 0.6001 | [0.5717, 0.6276] | 0.914 | 0.7612 |
+| resnet50_base_s44 | 0.4029 | [0.3773, 0.4261] | 0.3403 | [0.3188, 0.3607] | 0.5648 | [0.5356, 0.5935] | 0.951 | 0.7356 |
+| efficientnet_b0_base_s42 | 0.3252 | [0.3044, 0.3475] | 0.2819 | [0.2609, 0.3030] | 0.5533 | [0.5178, 0.5859] | 0.937 | 0.8014 |
+| efficientnet_b0_base_s43 | 0.3781 | [0.3545, 0.4019] | 0.3444 | [0.3206, 0.3669] | 0.5425 | [0.5061, 0.5772] | 0.939 | 0.7861 |
+| efficientnet_b0_base_s44 | 0.3753 | [0.3510, 0.3981] | 0.3318 | [0.3076, 0.3535] | 0.5642 | [0.5316, 0.5966] | 0.930 | 0.7797 |
+
+#### Per-class recall — SA-2 set
+
+| Candidate | KL0 | KL1 | KL2 | KL3 | KL4 |
+|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.4136 | 0.0682 | 0.4840 | 0.6847 | 0.3010 |
+| densenet121_base_s43 | 0.5501 | 0.0362 | 0.4247 | 0.6305 | 0.3738 |
+| densenet121_base_s44 | 0.5608 | 0.0469 | 0.3927 | 0.7143 | 0.1359 |
+| densenet121_ensemble | 0.5309 | 0.0213 | 0.4703 | 0.7044 | 0.2670 |
+| resnet50_base_s42 | 0.3923 | 0.0021 | 0.4247 | 0.4828 | 0.5049 |
+| resnet50_base_s43 | 0.4499 | 0.0171 | 0.5160 | 0.5172 | 0.5388 |
+| resnet50_base_s44 | 0.4414 | 0.0043 | 0.5114 | 0.6059 | 0.4515 |
+| efficientnet_b0_base_s42 | 0.4158 | 0.2132 | 0.2146 | 0.7094 | 0.0728 |
+| efficientnet_b0_base_s43 | 0.4776 | 0.2026 | 0.2192 | 0.7143 | 0.2767 |
+| efficientnet_b0_base_s44 | 0.4478 | 0.1450 | 0.2922 | 0.7488 | 0.2427 |
+
+#### Early-OA metrics — SA-2 set
+
+| Candidate | KL0v1 Sens | KL0v1 Spec | KL0v1 AUC | KL01v2+ Sens | KL01v2+ Spec | KL01v2+ AUC |
+|---|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.8465 | 0.4136 | 0.2866 | 0.9045 | 0.4104 | 0.8236 |
+| densenet121_base_s43 | 0.7612 | 0.5501 | 0.3300 | 0.9299 | 0.4542 | 0.8594 |
+| densenet121_base_s44 | 0.7164 | 0.5608 | 0.3141 | 0.8917 | 0.5021 | 0.8348 |
+| densenet121_ensemble | 0.7633 | 0.5309 | 0.2801 | 0.9045 | 0.4446 | 0.8539 |
+| resnet50_base_s42 | 0.9424 | 0.3923 | 0.2185 | 0.9889 | 0.2313 | 0.8716 |
+| resnet50_base_s43 | 0.8955 | 0.4499 | 0.2750 | 0.9841 | 0.3070 | 0.8683 |
+| resnet50_base_s44 | 0.9126 | 0.4414 | 0.2669 | 0.9857 | 0.2740 | 0.8661 |
+| efficientnet_b0_base_s42 | 0.7910 | 0.4158 | 0.3451 | 0.8917 | 0.6013 | 0.8676 |
+| efficientnet_b0_base_s43 | 0.8060 | 0.4776 | 0.4480 | 0.8981 | 0.5448 | 0.8723 |
+| efficientnet_b0_base_s44 | 0.7889 | 0.4478 | 0.3956 | 0.9427 | 0.4872 | 0.8661 |
+
+---
+
+### §2.3 — Architecture means (n=3 seeds, sample std)
+
+#### Primary set
+
+| Architecture | BalAcc | Macro-F1 | QWK | MAE | W1 |
+|---|---|---|---|---|---|
+| DenseNet-121 | 0.3270±0.0114 | 0.2899±0.0066 | 0.4155±0.0186 | 1.192±0.050 | 0.6113±0.0260 |
+| ResNet-50 | 0.3785±0.0252 | 0.3144±0.0237 | 0.4384±0.0397 | 1.122±0.081 | 0.6273±0.0346 |
+| EfficientNet-B0 | 0.3146±0.0044 | 0.2699±0.0093 | 0.3912±0.0677 | 1.176±0.157 | 0.6413±0.0743 |
+
+Per-class recall — primary — mean±std:
+
+| Architecture | KL0 | KL1 | KL2 | KL3 | KL4 |
+|---|---|---|---|---|---|
+| DenseNet-121 | 0.2168±0.0728 | 0.0561±0.0109 | 0.2572±0.0914 | 0.5271±0.0581 | 0.5777±0.1023 |
+| ResNet-50 | 0.2353±0.0247 | 0.0057±0.0012 | 0.4642±0.1137 | 0.6322±0.0301 | 0.5550±0.0368 |
+| EfficientNet-B0 | 0.2253±0.0533 | 0.0533±0.0554 | 0.4597±0.1968 | 0.4368±0.0517 | 0.3981±0.1335 |
+
+#### SA-2 set
+
+| Architecture | BalAcc | Macro-F1 | QWK | MAE | W1 |
+|---|---|---|---|---|---|
+| DenseNet-121 | 0.3878±0.0166 | 0.3332±0.0255 | 0.6041±0.0307 | 0.886±0.028 | 0.7886±0.0133 |
+| ResNet-50 | 0.3907±0.0255 | 0.3309±0.0269 | 0.5566±0.0480 | 0.977±0.080 | 0.7318±0.0315 |
+| EfficientNet-B0 | 0.3595±0.0298 | 0.3194±0.0330 | 0.5533±0.0109 | 0.935±0.005 | 0.7891±0.0112 |
+
+---
+
+### §2.4 — SA-1 and SA-3 results (BalAcc and QWK, primary protocol only)
+
+SA-1 removes cross-expert exact duplicates (60 images removed; n=1506).
+SA-3 merges near-duplicate groups by pairwise correlation (1261 groups → 1233 kept).
+
+| Candidate | SA-1 BalAcc | SA-1 QWK | SA-3 BalAcc | SA-3 QWK |
+|---|---|---|---|---|
+| densenet121_base_s42 | 0.3336 | 0.4001 | 0.3370 | 0.3941 |
+| densenet121_base_s43 | 0.3338 | 0.4119 | 0.3307 | 0.4083 |
+| densenet121_base_s44 | 0.3135 | 0.4404 | 0.3188 | 0.4455 |
+| densenet121_ensemble | 0.3283 | 0.4213 | 0.3360 | 0.4265 |
+| resnet50_base_s42 | 0.3507 | 0.3992 | 0.3409 | 0.3870 |
+| resnet50_base_s43 | 0.3919 | 0.4664 | 0.3824 | 0.4589 |
+| resnet50_base_s44 | 0.4004 | 0.4655 | 0.3850 | 0.4537 |
+| efficientnet_b0_base_s42 | 0.3118 | 0.4505 | 0.3131 | 0.4398 |
+| efficientnet_b0_base_s43 | 0.3174 | 0.3209 | 0.3181 | 0.3383 |
+| efficientnet_b0_base_s44 | 0.3168 | 0.4093 | 0.3180 | 0.4146 |
+
+SA-1 and primary figures are nearly identical for all candidates, consistent
+with the 60 removed duplicates being a small fraction of n=1566.
+SA-3 results are similarly close to primary, suggesting near-duplicate merging
+has limited effect on aggregate metrics at this group size.
+
+---
+
+### §2.5 — Comparison with main test set
+
+> [!NOTE]
+> The main test set is from the OAI-derived split (n=826). The external dataset
+> is Gornale & Patravali 2020. These differ in image source, preprocessing,
+> class distribution and labelling conventions. Numbers are **not directly
+> comparable**; this table is provided for context only.
+
+**Main test-set metrics (OAI-derived, n=826, 9 single-model candidates, evaluated once):**
+
+| Candidate | Macro-F1 | QWK | MAE | W1 | KL0 recall | KL1 recall | KL2 recall | KL3 recall | KL4 recall |
+|---|---|---|---|---|---|---|---|---|---|
+| densenet121_base_s42 | 0.6648 | 0.8084 | 0.4116 | 0.9370 | 0.7774 | 0.2876 | 0.6887 | 0.6509 | 0.9259 |
+| densenet121_base_s43 | 0.6674 | 0.7955 | 0.4153 | 0.9274 | 0.7866 | 0.3137 | 0.6887 | 0.6792 | 0.7407 |
+| densenet121_base_s44 | 0.6705 | 0.8051 | 0.4140 | 0.9358 | 0.7744 | 0.3333 | 0.6368 | 0.7075 | 0.8889 |
+| resnet50_base_s42 | 0.6657 | 0.7921 | 0.4262 | 0.9189 | 0.8110 | 0.2157 | 0.6792 | 0.7170 | 0.8889 |
+| resnet50_base_s43 | 0.6694 | 0.7869 | 0.4310 | 0.9153 | 0.7896 | 0.2614 | 0.6792 | 0.7075 | 0.8889 |
+| resnet50_base_s44 | 0.6522 | 0.7944 | 0.4237 | 0.9177 | 0.8323 | 0.2092 | 0.6934 | 0.6604 | 0.8889 |
+| efficientnet_b0_base_s42 | 0.6209 | 0.7409 | 0.5024 | 0.8898 | 0.7287 | 0.2810 | 0.6132 | 0.6698 | 0.8519 |
+| efficientnet_b0_base_s43 | 0.6107 | 0.7301 | 0.5194 | 0.8910 | 0.7134 | 0.2941 | 0.5991 | 0.5943 | 0.8148 |
+| efficientnet_b0_base_s44 | 0.6447 | 0.7500 | 0.4782 | 0.8959 | 0.7591 | 0.3333 | 0.6085 | 0.6698 | 0.8519 |
+
+*Note: no ensemble metrics.json is saved for the main test set.*
+
+**Architecture means — main test set vs external primary set (Macro-F1 / QWK):**
+
+| Architecture | Test Macro-F1 | Ext Primary Macro-F1 | Test QWK | Ext Primary QWK |
+|---|---|---|---|---|
+| DenseNet-121 | 0.6676±0.0029 | 0.2899±0.0066 | 0.8030±0.0067 | 0.4155±0.0186 |
+| ResNet-50 | 0.6624±0.0091 | 0.3144±0.0237 | 0.7911±0.0038 | 0.4384±0.0397 |
+| EfficientNet-B0 | 0.6254±0.0174 | 0.2699±0.0093 | 0.7403±0.0100 | 0.3912±0.0677 |
+
+**Possible contributors to the gap** (untested hypotheses — no causal claim):
+- Domain shift: OAI images are from a large US cohort with consistent acquisition;
+  Gornale & Patravali images are from a different scanner and population.
+- Intensity difference: external native pixel mean 122.2 ± 11.8 vs OAI validation
+  mean 158.0 ± 26.4; black-pad fraction ~46% in the 224×224 primary input.
+- Strip geometry: external images are 162×300 px; after pad-black the content
+  occupies a 121×224 pixel strip inside the 224×224 frame. The models were
+  trained on square 224×224 OAI crops with no large black borders.
+- KL1 labelling convention: "doubtful" OA carries the highest inter-rater
+  variability in the KL scale; labelling conventions may differ between OAI
+  and the expert annotators of this dataset.
+- Class distribution mismatch: external primary is 469/469/219/203/206 (balanced
+  at the low end), vs OAI test 328/153/212/106/27 (skewed toward low grades).
+
+**Comparison with deviation run (§0, all_candidates/, undeclared 9-model mixture):**
+
+The deviation run reported: BalAcc 0.3637, macro-F1 0.3135, QWK 0.4581, MAE 1.105,
+W1 0.634. The mixture used an uncalibrated temperature (DenseNet-121 ensemble
+temperature T=1.3746 applied to a 9-architecture mix). These figures were seen
+before the corrected run and cannot be used as a declared result.
+
+---
+
+### §2.6 — 16-bit file count reconciliation
+
+> [!NOTE]
+> This corrects two earlier inconsistent claims: (a) the audit log stated
+> "80 uint16 per expert folder, all in grade 0"; (b) a later scan reported
+> "162 uint16 files, all in Expert-II grade 0". Both were incorrect.
+
+**Scan method:** PIL `Image.open()` mode check. Mode `'I'` indicates a 16-bit PNG
+loaded into a 32-bit integer container by PIL. Mode `'L'` or `'RGB'` indicates 8-bit.
+Total dataset: 3300 PNG files across both expert folders.
+
+**Counts by expert and grade folder:**
+
+| Expert | Grade folder | uint8 | uint16 | Total |
+|---|---|---|---|---|
+| MedicalExpert-I | 0Normal | 477 | 37 | 514 |
+| MedicalExpert-I | 1Doubtful | 470 | 7 | 477 |
+| MedicalExpert-I | 2Mild | 211 | 21 | 232 |
+| MedicalExpert-I | 3Moderate | 206 | 15 | 221 |
+| MedicalExpert-I | 4Severe | 206 | 0 | 206 |
+| MedicalExpert-II | 0Normal | 467 | 36 | 503 |
+| MedicalExpert-II | 1Doubtful | 480 | 8 | 488 |
+| MedicalExpert-II | 2Mild | 211 | 21 | 232 |
+| MedicalExpert-II | 3Moderate | 206 | 15 | 221 |
+| MedicalExpert-II | 4Severe | 206 | 0 | 206 |
+| **TOTAL** | | **3140** | **160** | **3300** |
+
+**Key findings:**
+
+- **160 uint16 files total** (not 80, not 162): 80 in Expert-I, 80 in Expert-II.
+  The earlier "80 per folder, all grade 0" claim was partly correct in count but
+  wrong about grade distribution.
+- **uint16 files appear in KL0–KL3 only; KL4 (Severe) is entirely uint8** in
+  both expert folders.
+- **Grade 0 (Normal)** has the most uint16 files (37 + 36 = 73), but uint16
+  images also appear in grades 1, 2 and 3.
+- **Grades 2 and 3** have the same uint16 counts in Expert-I and Expert-II
+  (21 and 15 respectively), and the filenames are identical, confirming
+  these are the same underlying radiographs annotated by both experts.
+- The earlier "162 files, all in Expert-II grade 0" figure arose from a
+  scan that incorrectly counted the directory-level depth and attributed
+  all Expert-II files to one folder.
+
+**SA-1 removes 60 images:** SA-1 is the content-SHA de-duplication step.
+It identifies 60 image contents that appear in both expert folders and retains
+only one entry per unique content. This is separate from the 16-bit count;
+both uint8 and uint16 duplicates may be removed.
+
+**Grade 0 storage difference:** Grade 0 (Normal) has a higher proportion of
+uint16 files than other grades (37/514 = 7.2% in Expert-I; 36/503 = 7.2%
+in Expert-II). Grade 4 has no uint16 files at all. No claim is made about why
+grade 0 and grade 4 differ in this respect; it may reflect the image acquisition
+or export pipeline for different severity classes.
+
+The `load_as_uint8()` function in the evaluator normalises all uint16 images to
+uint8 via p1–p99 percentile clipping before entering the preprocessing pipeline.
+This is documented in `docs/external_protocol.md` v6.
+
