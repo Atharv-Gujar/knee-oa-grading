@@ -177,6 +177,26 @@ accuracy (+15.4 pp) relative to primary. Grade 1 recall remains near-zero.
 
 ## 5. Drop relative to the main test set
 
+> [!WARNING]
+> **Correction (2026-12-02):** the balanced-accuracy row and its footnote in this
+> section contradicted each other (table: "≈ 0.715", Δ "≈ −0.351"; footnote: "≈ 0.700").
+> Recomputed from `outputs/results/ensemble_test.json` (per-class recall is read from
+> the file; balanced accuracy = mean of the five per-class recalls, so it is exact,
+> not an approximation):
+>
+> `(0.816901 + 0.395270 + 0.709172 + 0.816143 + 0.764706) / 5 = 3.502193 / 5 = 0.7004`
+>
+> The correct main-test value is **0.7004** and the correct difference is
+> 0.3637 − 0.7004 = **−0.337**. The value 0.715 has no source in any saved file.
+> The other rows were checked against `ensemble_test.json` and are correct
+> (macro-F1 0.7095, QWK 0.8514, MAE 0.3321, within-one 0.9571).
+>
+> **What this table actually compares:** the main-test column is the **DenseNet-121
+> 3-seed ensemble** (`ensemble_test.json`). The external column is the **deviation-run
+> 9-model mixture** (§0, `all_candidates/primary.json`), which is **not a declared
+> candidate**. So this table compares two different models and is superseded by the
+> per-candidate comparison in §2.5. It is kept only as a record of the first run.
+
 > [!IMPORTANT]
 > These datasets differ in geometry, source, preprocessing, class mix, and
 > labelling conventions. The numbers below are for context only and must not be
@@ -186,13 +206,13 @@ accuracy (+15.4 pp) relative to primary. Grade 1 recall remains near-zero.
 |---|---|---|---|
 | Macro-F1 | 0.710 | 0.314 | −0.396 |
 | QWK | 0.851 | 0.458 | −0.393 |
-| Balanced accuracy | ≈ macro recall 0.715\* | 0.364 | ≈ −0.351 |
+| Balanced accuracy | 0.7004\* | 0.3637 | −0.337 |
 | MAE | 0.332 | 1.105 | +0.773 |
 | Within-one accuracy | 0.957 | 0.634 | −0.323 |
 
 \*Main test `ensemble_test.json` reports `accuracy` (0.711) and per-class
-recall; balanced accuracy is approximated from the per-class recall values
-(KL0=0.817, KL1=0.395, KL2=0.709, KL3=0.816, KL4=0.765 → mean ≈ 0.700).
+recall; balanced accuracy is the mean of the five per-class recall values
+(KL0=0.8169, KL1=0.3953, KL2=0.7092, KL3=0.8161, KL4=0.7647 → mean = 0.7004; corrected 2026-12-02, see the Correction note above).
 
 The drops across all metrics are large. No causal explanation is offered here;
 hypotheses are listed in §6.
