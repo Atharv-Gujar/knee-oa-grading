@@ -322,7 +322,8 @@ preprocessing bug.
 **16-bit handling:** No 16-bit images found in the 8 inspected external samples
 (all uint8). The `load_as_uint8` P1–P99 rescaling code path for uint16 was not
 exercised on these images. SA-1 removes the 60 images flagged as I;16 in the
-audit; their effect on primary metrics is <0.2 pp (see §4).
+audit (60 radiographs with a 16-bit source file; see §2.6 correction); their
+effect on primary metrics is <0.2 pp (see §4).
 
 **Channel order:** OpenCV loads as BGR; `load_as_uint8` returns grayscale (2-D),
 so channel order is not relevant for the external images.
@@ -502,7 +503,13 @@ Per-class recall — primary — mean±std:
 
 ### §2.4 — SA-1 and SA-3 results (BalAcc and QWK, primary protocol only)
 
-SA-1 removes cross-expert exact duplicates (60 images removed; n=1506).
+> **Correction (2026-12-02):** the original text here said SA-1 "removes cross-expert exact
+> duplicates". That was wrong. SA-1 removes the **60 primary-set radiographs whose source
+> file is 16-bit** (builder: `sa1 = [i for i in primary if not i["is_i16"]]` in
+> `scripts/evaluate_external.py`, where `is_i16` means OpenCV reads the file as uint16).
+> See §2.6 for the exact breakdown. n = 1566 − 60 = 1506.
+
+SA-1 removes the 60 primary-set radiographs with a 16-bit source file (n=1506).
 SA-3 merges near-duplicate groups by pairwise correlation (1261 groups → 1233 kept).
 
 | Candidate | SA-1 BalAcc | SA-1 QWK | SA-3 BalAcc | SA-3 QWK |
@@ -638,10 +645,46 @@ Total dataset: 3300 PNG files across both expert folders.
   scan that incorrectly counted the directory-level depth and attributed
   all Expert-II files to one folder.
 
-**SA-1 removes 60 images:** SA-1 is the content-SHA de-duplication step.
-It identifies 60 image contents that appear in both expert folders and retains
-only one entry per unique content. This is separate from the 16-bit count;
-both uint8 and uint16 duplicates may be removed.
+> [!WARNING]
+> **Correction (2026-12-02):** the paragraph that was here said SA-1 is a
+> content-SHA de-duplication step that is "separate from the 16-bit count". That was
+> wrong; it is the **16-bit** exclusion, as `docs/external_protocol.md` §4 and
+> `docs/data_audit_external.md` §5 always said. Verified read-only on 2026-12-02 with
+> the real set builder (`build_evaluation_sets`) and the manifest. Results:
+>
+> | Quantity | Value |
+> |---|---|
+> | File entries read by PIL as mode `I;16` | 160 (80 Expert-I + 80 Expert-II); matches the table above |
+> | Distinct I;16 radiographs (content SHA) | **60** (the 160 entries are many-to-one: 80 entries per expert = 60 distinct radiographs, because of within-expert duplicate entries) |
+> | Every I;16 radiograph is in both expert folders | yes (60 of 60) |
+> | Distinct I;16 radiographs **in the primary set** | **59** |
+> | I;16 radiograph NOT in the primary set | 1 (`…f364129c`: Expert-I G0 `NormalG0 (509)`, Expert-II G1 `DoubtfulG1 (484)`; one of the 10 between-expert label differences) |
+> | Radiographs SA-1 removes from primary | **60** |
+> | …of which PIL mode `I;16` | 59 |
+> | …of which a 16-bit **RGB** PNG (`ModerateG3 (213).png`, both experts) | 1 |
+> | Removed that are "cross-expert duplicates" | 60 of 60, but so are **all** 1566 primary radiographs (every primary item exists in both folders by construction), so this does not distinguish them |
+> | Removed per grade (KL0/1/2/3/4) | 32 / 5 / 13 / 10 / 0 |
+> | Primary per grade → SA-1 per grade | 469/469/219/203/206 → 437/464/206/193/206 |
+>
+> **Why 60 and not 59:** the builder flags a file as 16-bit when OpenCV reads it as
+> `uint16`. This is true for the 160 I;16 entries **and** for `ModerateG3 (213).png`
+> (a 16-bit-depth RGB file that PIL reports as `RGB`). So the 162 uint16 entries seen
+> earlier = 160 PIL-`I;16` + 2 entries (E-I and E-II) of that one RGB radiograph.
+> The earlier "162 files" figure was therefore not an error in counting; it counted the
+> 16-bit RGB file as well.
+>
+> **Side effect to be aware of (not changed):** because `load_as_uint8` tests the
+> *dtype*, the p1–p99 rescale (documented as I;16-only) was also applied to
+> `ModerateG3 (213).png`, whereas the protocol says RGB images are converted by channel
+> mean. This affects 1 of 1566 primary images. It is recorded here as a minor deviation;
+> results were not re-run.
+>
+> **Do the documents contradict each other?** `external_protocol.md` §4 ("SA-1 excludes
+> them") and `data_audit_external.md` §5 were consistent with the code. Only the two
+> passages of this file (§2.4 and the §2.6 paragraph above) were wrong, and are now
+> corrected. Minor wording note: the docstring at the top of `evaluate_external.py` says
+> "minus the 80 I;16 images per expert"; the actual number removed from the primary
+> set is 60 radiographs (code is frozen and was not edited).
 
 **Grade 0 storage difference:** Grade 0 (Normal) has a higher proportion of
 uint16 files than other grades (37/514 = 7.2% in Expert-I; 36/503 = 7.2%
