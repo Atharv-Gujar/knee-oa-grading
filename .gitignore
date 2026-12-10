@@ -55,3 +55,7 @@ outputs/runs/*_smoke/
 !outputs/results/*.md
 
 !outputs/runs/*/metrics_test.json
+
+# Grad-CAM summary (evidence)
+!outputs/figures/gradcam/summary_stats.json
+!outputs/figures/gradcam_v2/summary_stats.json

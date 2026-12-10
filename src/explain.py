@@ -177,6 +177,7 @@ def save_gradcam_grid(
     output_dir.mkdir(parents=True, exist_ok=True)
     model.eval()
 
+
     for grade in range(5):
         # Find samples from this grade
         grade_indices = [i for i, (_, label) in enumerate(dataset.samples) if label == grade]
@@ -250,4 +251,99 @@ def save_gradcam_grid(
         fig.savefig(out_path, dpi=120)
         plt.close(fig)
         print(f"  [OK] Saved {out_path.name}")
+
+
+# ---------------------------------------------------------------------------
+# Heatmap quality metrics
+# ---------------------------------------------------------------------------
+
+def border_mass_fraction(cam: np.ndarray, border_frac: float = 0.1) -> float:
+    """Fraction of total CAM mass in the outer border of the image.
+
+    A high value suggests the model is reacting to the image border or padding
+    rather than to anatomical content.
+
+    Args:
+        cam: ``(H, W)`` float array with non-negative values.
+        border_frac: Fraction of image dimensions that define the border
+            (e.g. 0.1 → outer 10% of rows and columns).
+
+    Returns:
+        Fraction in ``[0, 1]``, or ``0.0`` if the total mass is zero.
+    """
+    H, W = cam.shape
+    bh = max(1, int(H * border_frac))
+    bw = max(1, int(W * border_frac))
+    border_mask = np.zeros_like(cam, dtype=bool)
+    border_mask[:bh, :] = True
+    border_mask[-bh:, :] = True
+    border_mask[:, :bw] = True
+    border_mask[:, -bw:] = True
+    total = cam.sum()
+    if total <= 0:
+        return 0.0
+    return float(cam[border_mask].sum() / total)
+
+
+def bright_marker_mass_fraction(
+    cam: np.ndarray,
+    img_uint8: np.ndarray,
+    threshold: int = 240,
+) -> float:
+    """Fraction of CAM mass on pixels brighter than ``threshold``.
+
+    Very bright pixels in X-ray images can correspond to metallic markers,
+    lead lettering, or burned-in annotations.  A high value suggests the
+    model may be reacting to such artefacts.
+
+    Args:
+        cam: ``(H, W)`` float array.
+        img_uint8: ``(H, W)`` uint8 grayscale image.
+        threshold: Brightness threshold (0–255).
+
+    Returns:
+        Fraction in ``[0, 1]``, or ``0.0`` if the total mass is zero.
+    """
+    if img_uint8.ndim == 3:
+        gray = cv2.cvtColor(img_uint8, cv2.COLOR_RGB2GRAY)
+    else:
+        gray = img_uint8
+    mask = gray > threshold
+    total = cam.sum()
+    if total <= 0:
+        return 0.0
+    return float(cam[mask].sum() / total)
+
+
+def is_heatmap_marker_dominated(
+    cam: np.ndarray,
+    img_uint8: np.ndarray,
+    threshold: int = 240,
+    mass_threshold: float = 0.5,
+) -> bool:
+    """Return True if more than ``mass_threshold`` of CAM mass is on bright pixels.
+
+    Pre-declared rule (2026-12-02, before any result was seen): marker-dominated means
+    more than 50% of the heatmap mass lies on pixels brighter than 240/255.
+    """
+    return bright_marker_mass_fraction(cam, img_uint8, threshold) > mass_threshold
+
+
+def is_heatmap_border_dominated(
+    cam: np.ndarray,
+    border_frac: float = 0.1,
+    border_threshold: float = 0.5,
+) -> bool:
+    """Return True if more than ``border_threshold`` of CAM mass is in the border.
+
+    Args:
+        cam: ``(H, W)`` float array.
+        border_frac: Border width as a fraction of image dimensions.
+        border_threshold: Mass fraction above which a heatmap is flagged.
+
+    Returns:
+        ``True`` if border mass fraction > ``border_threshold``.
+    """
+    return border_mass_fraction(cam, border_frac) > border_threshold
+
 
