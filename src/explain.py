@@ -44,8 +44,10 @@ def get_target_layer(model: nn.Module, model_name: str) -> nn.Module:
     """
     if "resnet" in model_name:
         return model.layer4[-1]
-    elif "densenet" in model_name:
+    elif model_name == "densenet121_sensitivity":
         return model.features.denseblock4.denselayer16.conv2
+    elif "densenet" in model_name:
+        return model.features.norm5
     elif "efficientnet" in model_name:
         return model.conv_head
     elif "convnext" in model_name:

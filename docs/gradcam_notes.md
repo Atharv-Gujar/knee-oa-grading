@@ -24,10 +24,11 @@ decision support tool.
 **Models:** The three frozen DenseNet-121 checkpoints trained during Phase 3
 (seeds 42, 43, 44).  No model weights were modified.
 
-**Target layer:** `features.denseblock4.denselayer16.conv2` — the final
-convolutional layer of DenseNet-121 before the global average pooling.  This
-layer is chosen because it carries the highest-level spatial features before
-spatial information is collapsed.
+**Target layer:** Two target layers are generated. 
+- **PRIMARY:** `features.norm5` (the full 1,024-channel final feature map after BN+ReLU that feeds directly into the global average pooling and classifier).
+- **SENSITIVITY:** `features.denseblock4.denselayer16.conv2` (the last convolutional layer, which only contains the 32 growth channels of the final block).
+
+*Note (2026-12-02):* The earlier protocol wording "last convolutional layer" was ambiguous. The decision to use `norm5` as primary (capturing all 1,024 features) and `conv2` as a sensitivity variant was made and frozen before the new galleries were viewed.
 
 **Target class:** The highest-scoring predicted class (argmax of logits), not
 the true label.  This shows what the model is responding to, not what it
@@ -40,10 +41,7 @@ the true label.  This shows what the model is responding to, not what it
   versa), because this boundary has the lowest recall across all architectures.
 
 **Sanity check:** Grad-CAM is also run on a randomly initialised DenseNet-121
-(no pretrained weights, no fine-tuning) on 6 test images.  The resulting
-heatmaps should show diffuse or arbitrary activation — if they resemble trained
-heatmaps, it would indicate that Grad-CAM is not detecting meaningful learned
-features.
+(no pretrained weights, no fine-tuning) on 6 test images. This confirms that the trained heatmaps depend on learned weights rather than structural artefacts of the architecture. **This is a basic sanity check and explicitly does NOT show that the models look at clinically relevant structures.**
 
 ---
 
@@ -53,11 +51,10 @@ For every heatmap two quality metrics are reported:
 
 | Metric | Definition |
 |---|---|
-| Border mass fraction | Fraction of total CAM activation mass in the outer 10% border of the 224x224 image |
-| Bright-pixel mass fraction | Fraction of CAM mass on pixels with intensity > 240/255 (potential metallic markers or burned-in text) |
+| Border mass fraction | Fraction of total CAM activation mass in the outer 10% border of the 224x224 image. The area fraction of this 10% border region is 0.36; a uniform heatmap baseline would thus have a border mass of ~0.36. |
+| Bright-pixel mass fraction | Fraction of CAM mass on pixels with intensity > 240/255. This serves as a crude proxy for the model focusing on potential metallic markers or burned-in text. |
 
-A heatmap is classified as **border-dominated** if the border mass fraction
-exceeds 0.50 (more than half the activation is in the border region).
+A heatmap is classified as **border-dominated** if more than 50% of the activation mass falls in the border region (border mass fraction > 0.50).
 
 Aggregate statistics (mean ± std across all scored heatmaps) and the count
 of border-dominated heatmaps are reported in `outputs/figures/gradcam/summary_stats.json`

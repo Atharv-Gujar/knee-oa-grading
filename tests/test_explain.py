@@ -136,7 +136,7 @@ class TestGetTargetLayer:
         assert isinstance(layer, nn.Module)
 
     def test_densenet121_is_final_feature_map(self):
-        """The target must be the final 32x7x7 map before global pooling consumes."""
+        """The target must be the final 1024x7x7 map before global pooling consumes."""
         import timm
         import torch
         from src.explain import get_target_layer
@@ -148,7 +148,7 @@ class TestGetTargetLayer:
         with torch.no_grad():
             model(torch.randn(1, 3, 224, 224))
         h1.remove(); h2.remove()
-        assert tuple(seen["target"].shape) == (1, 32, 7, 7)
+        assert tuple(seen["target"].shape) == (1, 1024, 7, 7)
 
     def test_unknown_arch_raises(self):
         """An unknown architecture should raise NotImplementedError."""
