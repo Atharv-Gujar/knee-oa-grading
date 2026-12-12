@@ -25,7 +25,7 @@ Accepts a multipart form data request containing an image file.
   "warnings": [
     "Image aspect ratio is outside 0.8-1.25. The models were trained on cropped single-knee images and dropped sharply on wide strips."
   ],
-  "disclaimer": "Research prototype, not a diagnostic tool. Not validated on full radiographs or wide strips. Performance dropped substantially on an independent dataset (see docs/external_results.md). Heatmaps are supportive, not proof.",
+  "disclaimer": "The model expects a cropped single-knee X-ray. It is not validated on full radiographs or wide strips. Performance dropped substantially on an independent dataset (macro-F1 0.27-0.31 average per model type vs 0.64-0.69 on test). Heatmaps are supportive, not proof.",
   "model_info": "3-seed DenseNet-121 logit ensemble",
   "temperature": 1.3746,
   "gradcam_layer": "PRIMARY (features.norm5) from seed 42"

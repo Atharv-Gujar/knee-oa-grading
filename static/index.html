@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Knee OA Detection</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px auto; max-width: 800px; line-height: 1.6; }
+        .banner { background-color: #ffcc00; color: #000; padding: 10px; font-weight: bold; text-align: center; border-radius: 4px; margin-bottom: 20px; }
+        .disclaimer { font-size: 0.9em; color: #555; background: #eee; padding: 10px; border-left: 4px solid #ccc; margin-bottom: 20px;}
+        .card { border: 1px solid #ddd; padding: 20px; border-radius: 4px; margin-bottom: 20px; }
+        #preview { max-width: 100%; max-height: 300px; display: none; margin-top: 10px;}
+        #heatmap { max-width: 100%; max-height: 300px; margin-top: 10px;}
+        #loading { display: none; color: #0066cc; font-weight: bold; }
+        #error { display: none; color: red; font-weight: bold; }
+        #result { display: none; }
+        .bar-container { background: #eee; border-radius: 3px; margin: 5px 0; width: 100%; }
+        .bar { background: #0066cc; height: 20px; border-radius: 3px; color: white; text-align: right; padding-right: 5px; font-size: 0.8em; line-height: 20px; white-space: nowrap; overflow: hidden; }
+        .warning-box { border: 2px solid orange; padding: 15px; margin-bottom: 20px; background-color: #fff3cd; color: #856404; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="banner">Research prototype, not a diagnostic tool</div>
+    <div class="disclaimer">
+        The model expects a cropped single-knee X-ray. It is not validated on full radiographs or wide strips. Performance dropped substantially on an independent dataset (macro-F1 0.27-0.31 average per model type vs 0.64-0.69 on test). Heatmaps are supportive, not proof.
+    </div>
+    
+    <div class="card">
+        <h3>Upload Image (PNG/JPG, Max 5MB)</h3>
+        <input type="file" id="fileInput" accept="image/png, image/jpeg" />
+        <br/>
+        <label>API key (if required): <input type="password" id="apiKey" autocomplete="off" /></label>
+        <br/><br/>
+        <button id="submitBtn">Analyze</button>
+        <br/>
+        <img id="preview" />
+    </div>
+    
+    <div id="loading">Processing... This may take up to 25 seconds on CPU.</div>
+    <div id="error"></div>
+    
+    <div class="card" id="result">
+        <h3 id="predGrade"></h3>
+        <div id="warnings" style="display: none;" class="warning-box"></div>
+        <h4>Probabilities</h4>
+        <div id="probBars"></div>
+        <h4>Grad-CAM (PRIMARY features.norm5, seed 42)</h4>
+        <img id="heatmap" />
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

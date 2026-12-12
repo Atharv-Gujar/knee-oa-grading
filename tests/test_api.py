@@ -100,3 +100,16 @@ def test_api_key_enforcement():
     # Reset for other tests if any
     api.IS_DEV = True
 
+
+def test_js_syntax():
+    import subprocess
+    from pathlib import Path
+    js_path = Path(__file__).resolve().parent.parent / "static" / "app.js"
+    # Ensure node is available; if not, skip or fail.
+    # The prompt says "Add this as a test, so a syntax error fails pytest."
+    try:
+        res = subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True, check=True)
+    except subprocess.CalledProcessError as e:
+        pytest.fail(f"JS syntax check failed: {e.stderr}")
+    except FileNotFoundError:
+        pytest.fail("node is not installed or not in PATH")

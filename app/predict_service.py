@@ -125,7 +125,7 @@ def predict(image_bytes: bytes) -> dict:
         "probabilities": probs_dict,
         "gradcam_base64": heatmap_b64,
         "warnings": warnings,
-        "disclaimer": "Research prototype, not a diagnostic tool. Not validated on full radiographs or wide strips. Performance dropped substantially on an independent dataset (see docs/external_results.md). Heatmaps are supportive, not proof.",
+        "disclaimer": "The model expects a cropped single-knee X-ray. It is not validated on full radiographs or wide strips. Performance dropped substantially on an independent dataset (macro-F1 0.27-0.31 average per model type vs 0.64-0.69 on test). Heatmaps are supportive, not proof.",
         "model_info": "3-seed DenseNet-121 logit ensemble",
         "temperature": t_ens,
         "gradcam_layer": "PRIMARY (features.norm5) from seed 42"
