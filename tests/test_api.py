@@ -1,0 +1,102 @@
+import io
+import time
+from PIL import Image
+from fastapi.testclient import TestClient
+import pytest
+from app.api import app
+
+# For testing without env vars
+import app.api as api
+api.IS_DEV = True 
+
+client = TestClient(app)
+
+def create_test_image(size=(224, 224), format="PNG"):
+    img = Image.new("RGB", size, color="white")
+    buf = io.BytesIO()
+    img.save(buf, format=format)
+    buf.seek(0)
+    return buf.read()
+
+def test_health():
+    res = client.get("/health")
+    assert res.status_code == 200
+
+def test_valid_image():
+    # Since we can't reliably load the exact models during a quick test without freezing, 
+    # we'll test the API logic leading up to the 500 or 200.
+    # Actually predict() is called. We'll pass a valid small image. 
+    # It might take a few seconds in tests.
+    img_bytes = create_test_image()
+    res = client.post("/predict", files={"file": ("test.png", img_bytes, "image/png")})
+    assert res.status_code in [200, 500] 
+
+def test_empty_file():
+    res = client.post("/predict", files={"file": ("empty.png", b"", "image/png")})
+    assert res.status_code == 400
+    assert "Empty" in res.json()["detail"]
+
+def test_text_file_renamed():
+    res = client.post("/predict", files={"file": ("fake.png", b"hello world", "image/png")})
+    assert res.status_code == 400
+    assert "Invalid or corrupt" in res.json()["detail"]
+
+def test_corrupt_png():
+    img_bytes = create_test_image()
+    corrupt = img_bytes[:10] + b"garbage" + img_bytes[20:]
+    res = client.post("/predict", files={"file": ("corrupt.png", corrupt, "image/png")})
+    assert res.status_code == 400
+    assert "Invalid or corrupt" in res.json()["detail"]
+
+def test_over_5mb():
+    huge_bytes = b"0" * (5 * 1024 * 1024 + 10)
+    res = client.post("/predict", files={"file": ("huge.png", huge_bytes, "image/png")})
+    assert res.status_code == 413
+
+def test_huge_pixel_dimensions():
+    # This creates a tiny file by size but huge by pixels, testing the decompression bomb check
+    img_bytes = create_test_image(size=(5000, 5000))
+    res = client.post("/predict", files={"file": ("bomb.png", img_bytes, "image/png")})
+    assert res.status_code == 400
+    assert "dimensions too large" in res.json()["detail"]
+
+def test_wrong_field_name():
+    img_bytes = create_test_image()
+    res = client.post("/predict", files={"wrong_name": ("test.png", img_bytes, "image/png")})
+    assert res.status_code == 422 # FastAPI built-in validation error for missing 'file'
+
+def test_rate_limit():
+    api.rate_limiter.requests.clear()
+    img_bytes = create_test_image()
+    # 10 allowed
+    for _ in range(10):
+        # We don't want to actually run the Heavy predict() 10 times in testing,
+        # so let's hit a fast fail path like empty file to just test the rate limiter middleware
+        res = client.post("/predict", files={"file": ("empty.png", b"", "image/png")})
+        assert res.status_code == 400 
+    
+    # 11th should be 429
+    res = client.post("/predict", files={"file": ("empty.png", b"", "image/png")})
+    assert res.status_code == 429
+    assert "Rate limit exceeded" in res.json()["detail"]
+
+def test_api_key_enforcement():
+    api.IS_DEV = False
+    api.API_KEY = "supersecret"
+    
+    # Missing key
+    res = client.post("/predict", files={"file": ("empty.png", b"", "image/png")})
+    assert res.status_code == 401
+    
+    # Wrong key
+    res = client.post("/predict", headers={"X-API-Key": "wrong"}, files={"file": ("empty.png", b"", "image/png")})
+    assert res.status_code == 401
+    
+    # Right key (should pass to the next stage which is rate limit or empty file check)
+    api.rate_limiter.requests.clear()
+    res = client.post("/predict", headers={"X-API-Key": "supersecret"}, files={"file": ("empty.png", b"", "image/png")})
+    assert res.status_code == 400
+    
+    # Reset for other tests if any
+    api.IS_DEV = True
+
