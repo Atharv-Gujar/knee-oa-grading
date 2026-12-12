@@ -30,6 +30,7 @@ def main():
     filled_count = has_agreements.sum()
     print(f"Cases with 'Agree with Model' filled out: {filled_count}")
     
+    print("\nNOTE: The sample is deliberately enriched with errors. Agreement rate is NOT an accuracy estimate.")
     if filled_count > 0:
         agree_mask = merged["Agree with Model? (Y/N)"].str.upper().str.startswith("Y").fillna(False)
         print(f"Agreement with Model's Prediction: {agree_mask.sum()} / {filled_count} ({agree_mask.mean():.1%})")

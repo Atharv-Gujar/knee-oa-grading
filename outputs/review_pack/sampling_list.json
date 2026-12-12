@@ -1,0 +1,422 @@
+[
+  {
+    "Case ID": "Case_01",
+    "True Grade": 2,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_02",
+    "True Grade": 4,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_03",
+    "True Grade": 2,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_04",
+    "True Grade": 2,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_05",
+    "True Grade": 2,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_06",
+    "True Grade": 4,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_07",
+    "True Grade": 1,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_08",
+    "True Grade": 0,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_09",
+    "True Grade": 2,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_10",
+    "True Grade": 4,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_11",
+    "True Grade": 0,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_12",
+    "True Grade": 1,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_13",
+    "True Grade": 0,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_14",
+    "True Grade": 2,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_15",
+    "True Grade": 3,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_16",
+    "True Grade": 1,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_17",
+    "True Grade": 3,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_18",
+    "True Grade": 1,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_19",
+    "True Grade": 3,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_20",
+    "True Grade": 4,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_21",
+    "True Grade": 3,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_22",
+    "True Grade": 0,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_23",
+    "True Grade": 1,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_24",
+    "True Grade": 2,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_25",
+    "True Grade": 4,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_26",
+    "True Grade": 3,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_27",
+    "True Grade": 4,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_28",
+    "True Grade": 0,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_29",
+    "True Grade": 4,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_30",
+    "True Grade": 0,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_31",
+    "True Grade": 4,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_32",
+    "True Grade": 0,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_33",
+    "True Grade": 3,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_34",
+    "True Grade": 1,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_35",
+    "True Grade": 1,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_36",
+    "True Grade": 3,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_37",
+    "True Grade": 3,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_38",
+    "True Grade": 0,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_39",
+    "True Grade": 2,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_40",
+    "True Grade": 0,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_41",
+    "True Grade": 0,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_42",
+    "True Grade": 3,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_43",
+    "True Grade": 1,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_44",
+    "True Grade": 1,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_45",
+    "True Grade": 1,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_46",
+    "True Grade": 4,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_47",
+    "True Grade": 4,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_48",
+    "True Grade": 2,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_49",
+    "True Grade": 2,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_50",
+    "True Grade": 3,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_51",
+    "True Grade": 4,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_52",
+    "True Grade": 1,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_53",
+    "True Grade": 0,
+    "Predicted Grade": 1,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_54",
+    "True Grade": 2,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_55",
+    "True Grade": 0,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_56",
+    "True Grade": 1,
+    "Predicted Grade": 0,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_57",
+    "True Grade": 3,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_58",
+    "True Grade": 4,
+    "Predicted Grade": 4,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_59",
+    "True Grade": 2,
+    "Predicted Grade": 2,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  },
+  {
+    "Case ID": "Case_60",
+    "True Grade": 3,
+    "Predicted Grade": 3,
+    "Seed": 42,
+    "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+  }
+]

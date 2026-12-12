@@ -61,5 +61,14 @@ outputs/runs/*_smoke/
 !outputs/figures/gradcam/summary_stats.json
 !outputs/figures/gradcam_v2/summary_stats.json
 !outputs/figures/gradcam_norm5/summary_stats.json
-n!outputs/review_pack/**/*.jsonn!outputs/review_pack/*.csv
-n!outputs/results/robustness/*.json
+
+
+# Review pack generated cases
+outputs/review_pack/Case_*
+!outputs/review_pack/doctor_rating_sheet.csv
+!outputs/review_pack/answer_key.csv
+!outputs/review_pack/README.txt
+!outputs/review_pack/sampling_list.json
+
+.gradio/
+outputs/review_pack/completed/

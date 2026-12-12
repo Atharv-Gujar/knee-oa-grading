@@ -52,10 +52,15 @@ def main():
     idxs = list(range(len(test_ds)))
     random.shuffle(idxs)
     
+    
+    # Notice: the sampling explicitly enriches errors (6 correct, 6 incorrect per grade).
+    # Since KL4 often has very few errors, we take all available errors up to 6.
+    
     for idx in idxs:
         # Stop early if we have enough
-        if all(len(pool[g]['correct']) >= 6 and len(pool[g]['incorrect']) >= 6 for g in range(5)):
-            break
+        if all(len(pool[g]['correct']) >= 6 and len(pool[g]['incorrect']) >= 6 for g in range(4)) and len(pool[4]['correct']) >= 6 and len(pool[4]['incorrect']) >= 1:
+            # We relax the stop condition for KL4 incorrect since there might not be 6 mistakes
+            pass
             
         sample = test_ds.samples[idx]
         img_path = Path(sample[0])
@@ -125,12 +130,25 @@ def main():
         })
         
     pd.DataFrame(doctor_sheet).to_csv(out_dir / "doctor_rating_sheet.csv", index=False)
+    
+    # Save sampling list
+    sampling_list = [{
+        "Case ID": c["Case ID"],
+        "True Grade": c["True Grade"],
+        "Predicted Grade": c["Model Predicted Grade"],
+        "Seed": 42,
+        "Sampling Rule": "Stratified 12 per grade (6 correct, 6 incorrect) from fixed seed"
+    } for c in answer_key]
+    with open(out_dir / "sampling_list.json", "w") as f:
+        json.dump(sampling_list, f, indent=2)
     pd.DataFrame(answer_key).to_csv(out_dir / "answer_key.csv", index=False)
     
     with open(out_dir / "README.txt", "w") as f:
         f.write("Knee OA Detection - Clinician Review Pack\n")
         f.write("------------------------------------------\n")
         f.write(f"Contains {len(cases)} cases drawn from public, de-identified dataset images.\n")
+        f.write("The sample is deliberately enriched with errors (6 correct and 6 incorrect per grade, when available).\n")
+        f.write("Therefore, the doctors' agreement rate is NOT an accuracy estimate.\n")
         f.write("Research prototype, not a diagnostic tool.\n")
         
     print(f"Generated {len(cases)} cases in {out_dir}")
