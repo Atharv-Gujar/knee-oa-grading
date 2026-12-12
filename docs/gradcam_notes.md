@@ -51,7 +51,7 @@ For every heatmap two quality metrics are reported:
 
 | Metric | Definition |
 |---|---|
-| Border mass fraction | Fraction of total CAM activation mass in the outer 10% border of the 224x224 image. The area fraction of this 10% border region is 0.36; a uniform heatmap baseline would thus have a border mass of ~0.36. |
+| Border mass fraction | Fraction of total CAM activation mass in the outer 10% border of the 224x224 image. The area fraction of this 10% border region is 0.36, so a uniform-heatmap baseline would have a border mass of ~0.36. The observed mean border mass of 0.1906 is substantially lower than this uniform baseline, indicating that the models tend to focus their activation toward the centre of the image (a "centre-blob" behavior) rather than being uniformly distributed. |
 | Bright-pixel mass fraction | Fraction of CAM mass on pixels with intensity > 240/255. This serves as a crude proxy for the model focusing on potential metallic markers or burned-in text. |
 
 A heatmap is classified as **border-dominated** if more than 50% of the activation mass falls in the border region (border mass fraction > 0.50).
