@@ -53,6 +53,7 @@ outputs/runs/*_smoke/
 !outputs/results/*.json
 !outputs/results/external/**/*.json
 !outputs/results/*.md
+!outputs/results/robustness/*.json
 
 !outputs/runs/*/metrics_test.json
 
@@ -61,3 +62,4 @@ outputs/runs/*_smoke/
 !outputs/figures/gradcam_v2/summary_stats.json
 !outputs/figures/gradcam_norm5/summary_stats.json
 n!outputs/review_pack/**/*.jsonn!outputs/review_pack/*.csv
+n!outputs/results/robustness/*.json

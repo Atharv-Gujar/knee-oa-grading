@@ -35,5 +35,20 @@ This document outlines the security measures implemented in the app/api.py FastA
 -   **No User Accounts:** There is no concept of users or roles. Anyone with the API key has full access.
 -   **Local HTTP Only:** Built to be served locally. Should be placed behind an HTTPS reverse proxy (like NGINX/Caddy) if deployed remotely.
 -   **Rate Limiter:** In-memory sliding window only; drops state on restart.
--   **Adversarial Vulnerability:** CNNs are generally vulnerable to adversarial perturbations (e.g. FGSM/PGD). A deliberate adversarial noise attack on the image payload can shift the predicted grade.
+-   **Adversarial Vulnerability (Demonstrated Offline):** 
+    CNNs are generally vulnerable to adversarial perturbations. An offline test using Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD) was performed on a fixed 200-image subset of the validation set using DenseNet-121 (seed 42).
+    -   **Threat Model:** White-box attack directly on the normalized input tensor before it enters the network.
+    -   **Results (PGD, 10 steps):** Even a very small perturbation (eps=1/255 or 0.0039) reduces the model's accuracy from ~60.5% (clean) down to exactly 0.0%, altering ~76.5% of the raw predictions. FGSM alone reduces accuracy to 5.5%. 
+    -   **Conclusion:** The model is entirely defenseless against deliberate adversarial noise injected directly into the digital image payload.
+
+## Test/Attack Table
+
+| Test / Attack | Result | Status |
+|---|---|---|
+| FGSM Attack (eps=1/255) | Accuracy dropped from 60.5% to 5.5% | Accepted Risk (Prototype) |
+| PGD Attack (eps=1/255, 10 steps) | Accuracy dropped from 60.5% to 0.0% | Accepted Risk (Prototype) |
+| Large File Upload (>5MB) | Server intercepts and returns HTTP 413 | Fixed |
+| Decompression Bomb (>4000px) | Rejected during PIL Verify (HTTP 400) | Fixed |
+| Corrupt PNG / Text file | Rejected during PIL Verify (HTTP 400) | Fixed |
+| Brute Force (API Key) | Blocked after 10 requests (HTTP 429) | Partially Fixed (In-memory Rate Limiter) |
 @
