@@ -60,3 +60,4 @@ outputs/runs/*_smoke/
 !outputs/figures/gradcam/summary_stats.json
 !outputs/figures/gradcam_v2/summary_stats.json
 !outputs/figures/gradcam_norm5/summary_stats.json
+n!outputs/review_pack/**/*.jsonn!outputs/review_pack/*.csv
