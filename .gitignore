@@ -72,3 +72,5 @@ outputs/review_pack/Case_*
 
 .gradio/
 outputs/review_pack/completed/
+
+outputs/figures/external_audit_v5/corr_matrix.npy

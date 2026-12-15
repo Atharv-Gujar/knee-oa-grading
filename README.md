@@ -2,6 +2,9 @@
 
 **Research prototype for grading Knee X-Rays (Kellgren-Lawrence grades 0-4). NOT a diagnostic tool.**
 
+**Team Project**
+Team members: [Names]
+
 This repository contains the backend API and simple web frontend for evaluating knee X-ray images for Osteoarthritis (OA) severity. 
 It utilizes a 3-seed logit ensemble of `DenseNet-121` models, providing calibrated class probabilities and explanatory Grad-CAM visualizations.
 
@@ -18,9 +21,9 @@ Based on the `metrics_test.json` and `ensemble_test.json` evaluation reports:
 - **Adversarial Vulnerability:** The CNN ensemble is highly vulnerable to adversarial noise. Offline testing demonstrated accuracy dropping to `0.0%` within 10 PGD steps (`eps=1/255`), as documented in `docs/security_report.md`.
 
 ## Not Included in this Repository
-- **Datasets:** This repo does not contain the raw OAI or Gornale & Patravali images. 
-    - *OAI dataset:* Available on Kaggle ("Knee Osteoarthritis Severity Grading dataset").
-    - *External dataset:* Available via Mendeley Data (DOI: 10.17632/t9ndx37v5h.1).
+- **Datasets:** This repo does not contain the raw OAI or Gornale & Patravali images. No dataset images are redistributed except figures and sample grids with attribution.
+    - *OAI dataset:* Chen dataset. Available on Kaggle ("Knee Osteoarthritis Severity Grading dataset") and Mendeley Data (DOI 10.17632/56rmx5bjcr.1).
+    - *External dataset:* Gornale and Patravali 2020, CC BY 4.0, DOI 10.17632/t9ndx37v5h.1.
 - **Model Checkpoints:** The final `.pt` weights for the `DenseNet-121` checkpoints are excluded due to size constraints. The application **cannot run** without these checkpoints placed in `outputs/runs/<tag>/best.pt`. You can verify their integrity against the SHA-256 hashes listed in `docs/final_candidates.md`.
 - **Clinician Ratings:** Completed doctor rating sheets from the review pack are strictly ignored by git to protect privacy.
 
