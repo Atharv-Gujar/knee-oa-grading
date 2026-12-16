@@ -3,22 +3,26 @@
 **Research prototype for grading Knee X-Rays (Kellgren-Lawrence grades 0-4). NOT a diagnostic tool.**
 
 **Team Project**
-Team members: [Names]
+Team members: [paste names]
+
+**Licence:** not yet decided; all rights reserved until a licence file is added.
 
 This repository contains the backend API and simple web frontend for evaluating knee X-ray images for Osteoarthritis (OA) severity. 
 It utilizes a 3-seed logit ensemble of `DenseNet-121` models, providing calibrated class probabilities and explanatory Grad-CAM visualizations.
 
 ## Headline Results
-Based on the `metrics_test.json` and `ensemble_test.json` evaluation reports:
-- **Primary Test Set:** `Macro-F1 ~0.71`, `Quadratic Weighted Kappa (QWK) ~0.85`
-- **External Dataset (Gornale & Patravali 2020):** `Macro-F1 ~0.29-0.34`, `QWK ~0.41-0.60`
+Based on the saved evaluation reports:
+- **Primary Test Set:** Single `DenseNet-121` Macro-F1 mean of 3 seeds: **0.6944** (from `metrics_test.json`). 3-seed `DenseNet-121` Ensemble Macro-F1: **0.7095** (from `ensemble_test.json`).
+- **External Dataset (Gornale & Patravali 2020):** Range across the 10 declared candidates (from `outputs/results/external/protocol_candidates/`):
+    - **PRIMARY set (pad-black):** Macro-F1 **0.2604 - 0.3314**, QWK **0.3172 - 0.4620**
+    - **SA-2 set (centre crop):** Macro-F1 **0.2819 - 0.3529**, QWK **0.5051 - 0.6353**
 
-*See `docs/results.md` and `docs/external_results.md` for full evaluation tables and methodology.*
+*See `outputs/results/test_tables.md` and `docs/external_results.md` for full evaluation tables and methodology.*
 
 ## Known Limitations
 - **Single-Knee Crops:** The model strictly expects square-cropped, single-knee X-rays (like the OAI dataset). It is not validated on full bilateral radiographs or wide-strip geometries.
 - **External Generalization:** Performance dropped substantially on an independent dataset (macro-F1 ~0.31 vs ~0.71 on the native test set), largely due to domain shift and image geometry.
-- **Adversarial Vulnerability:** The CNN ensemble is highly vulnerable to adversarial noise. Offline testing demonstrated accuracy dropping to `0.0%` within 10 PGD steps (`eps=1/255`), as documented in `docs/security_report.md`.
+- **Adversarial Vulnerability:** The `DenseNet-121` (seed 42) model is highly vulnerable to adversarial noise. Offline testing demonstrated accuracy dropping to `0.0%` within 10 PGD steps (`eps=1/255`), as documented in `docs/security_report.md`.
 
 ## Not Included in this Repository
 - **Datasets:** This repo does not contain the raw OAI or Gornale & Patravali images. No dataset images are redistributed except figures and sample grids with attribution.

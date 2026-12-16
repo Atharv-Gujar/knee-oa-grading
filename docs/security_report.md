@@ -36,7 +36,7 @@ This document outlines the security measures implemented in the app/api.py FastA
 -   **Local HTTP Only:** Built to be served locally. Should be placed behind an HTTPS reverse proxy (like NGINX/Caddy) if deployed remotely.
 -   **Rate Limiter:** In-memory sliding window only; drops state on restart.
 -   **Adversarial Vulnerability (Demonstrated Offline):** 
-    CNNs are generally vulnerable to adversarial perturbations. An offline test using Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD) was performed on a fixed 200-image subset of the validation set using DenseNet-121 (seed 42).
+    The DenseNet-121 (seed 42) model is highly vulnerable to adversarial noise. An offline test using Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD) was performed on a fixed 200-image subset of the validation set.
     -   **Threat Model:** White-box attack directly on the normalized input tensor before it enters the network.
     -   **Results (PGD, 10 steps):** Even a very small perturbation (eps=1/255 or 0.0039) reduces the model's accuracy from ~60.5% (clean) down to exactly 0.0%, altering ~76.5% of the raw predictions. FGSM alone reduces accuracy to 5.5%. 
     -   **Conclusion:** The model is entirely defenseless against deliberate adversarial noise injected directly into the digital image payload.
