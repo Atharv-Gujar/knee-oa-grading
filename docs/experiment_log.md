@@ -403,3 +403,17 @@ corrected. This correction is committed separately from the erroneous commit.
 
 
 
+| 2026-12-18 18:37 | scratch_cnn_base_s42 | scratchcnn_base_s42.yaml | 944621a | completed |
+| 2026-12-18 18:46 | scratch_cnn_base_s43 | scratchcnn_base_s43.yaml | 944621a | completed |
+| 2026-12-18 18:56 | scratch_cnn_base_s44 | scratchcnn_base_s44.yaml | 944621a | completed |
+
+
+### [2026-12-12] ScratchCNN Baseline
+**Run tag:** scratch_cnn_base_s42, s43, s44
+**Goal:** Establish a from-scratch baseline performance using a small custom 4-block CNN, validating that the pretrained ResNet/DenseNet/EfficientNet models fundamentally offer value.
+**Method:** Randomly initialised CNN, trained identically to the pretrained models (AdamW, cosine, batch 32, early stopping on val macro-F1). 
+**Results (Validation only, n=3 seeds):**
+- Accuracy: 0.4657 +/- 0.0131
+- Macro-F1: 0.2600 +/- 0.0198
+- Recall per class: KL0: 0.9319 +/- 0.0168 | KL1: 0.0000 +/- 0.0000 | KL2: 0.1682 +/- 0.0484 | KL3: 0.4088 +/- 0.0553 | KL4: 0.0000 +/- 0.0000
+**Decision:** The from-scratch CNN completely collapses to majority-class guessing (recalling nearly 93% of KL0s while entirely ignoring KL1 and KL4). It proves that the transfer learning from ImageNet (where pre-trained Macro-F1 easily cleared ~0.70) is absolutely essential for learning meaningful OA severity features on this relatively small dataset.

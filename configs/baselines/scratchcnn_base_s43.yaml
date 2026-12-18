@@ -1,0 +1,18 @@
+model:
+  name: "scratch_cnn"
+  num_classes: 5
+data:
+  train_dir: "data/raw/train"
+  val_dir: "data/raw/val"
+  test_dir: "data/raw/test"
+  image_size: 224
+training:
+  seed: 43
+  batch_size: 32
+  epochs: 30
+  lr: 0.0001
+  loss: "cross_entropy"
+  optimizer: "adamw"
+  scheduler: "cosine"
+  patience: 10
+  use_amp: true
