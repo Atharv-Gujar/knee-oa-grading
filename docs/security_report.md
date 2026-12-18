@@ -35,20 +35,30 @@ This document outlines the security measures implemented in the app/api.py FastA
 -   **No User Accounts:** There is no concept of users or roles. Anyone with the API key has full access.
 -   **Local HTTP Only:** Built to be served locally. Should be placed behind an HTTPS reverse proxy (like NGINX/Caddy) if deployed remotely.
 -   **Rate Limiter:** In-memory sliding window only; drops state on restart.
--   **Adversarial Vulnerability (Demonstrated Offline):** 
-    The DenseNet-121 (seed 42) model is highly vulnerable to adversarial noise. An offline test using Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD) was performed on a fixed 200-image subset of the validation set.
+-   **Adversarial Vulnerability (Demonstrated Offline):**
+    The models are highly vulnerable to adversarial noise. Offline tests using Fast Gradient Sign Method (FGSM) and Projected Gradient Descent (PGD) were performed end-to-end on both a single model (`DenseNet-121` seed 42) and the averaged-logit 3-seed ensemble.
     -   **Threat Model:** White-box attack directly on the normalized input tensor before it enters the network.
-    -   **Results (PGD, 10 steps):** Even a very small perturbation (eps=1/255 or 0.0039) reduces the model's accuracy from ~60.5% (clean) down to exactly 0.0%, altering ~76.5% of the raw predictions. FGSM alone reduces accuracy to 5.5%. 
-    -   **Conclusion:** The model is entirely defenseless against deliberate adversarial noise injected directly into the digital image payload.
+    -   **Epsilon Units Correction:** The attack `eps` (e.g., 1/255 = 0.0039) operates in the normalized tensor space. Because the ImageNet standard deviation used for normalization is ~0.226, an `eps` of 0.0039 in the tensor translates to roughly `0.0039 * 0.226 = 0.0009` in 0-1 pixel intensity, which is only about `0.22` out of 255 grey levels.
+    -   **Sampling Rule:** The test uses a fixed subset of 200 images from the validation set (sampled via `numpy.random.default_rng(42).choice(200)`). The clean accuracy differs (60.5% for single vs 63.5% for ensemble) simply because the ensemble correctly predicted 127 of these 200 specific images, while the single model correctly predicted 121.
+    -   **Results:** Even a nearly imperceptible perturbation (`eps=1/255` tensor = 0.22 grey levels) reduces both the single model and the ensemble's accuracy down to `0.0%` under PGD. The ensemble provides no defensive smoothing.
 
 ## Test/Attack Table
 
-| Test / Attack | Result | Status |
-|---|---|---|
-| FGSM Attack (eps=1/255) | Accuracy dropped from 60.5% to 5.5% | Accepted Risk (Prototype) |
-| PGD Attack (eps=1/255, 10 steps) | Accuracy dropped from 60.5% to 0.0% | Accepted Risk (Prototype) |
-| Large File Upload (>5MB) | Server intercepts and returns HTTP 413 | Fixed |
-| Decompression Bomb (>4000px) | Rejected during PIL Verify (HTTP 400) | Fixed |
-| Corrupt PNG / Text file | Rejected during PIL Verify (HTTP 400) | Fixed |
-| Brute Force (API Key) | Blocked after 10 requests (HTTP 429) | Partially Fixed (In-memory Rate Limiter) |
-@
+| Model | Attack | Eps (tensor) | Eps (pixel) | Approx. Grey Levels | Clean Acc | Adv Acc | Adv Macro-F1 | Changed Preds |
+|---|---|---|---|---|---|---|---|---|
+| DenseNet-121 (s42) | FGSM (1 step) | 0.0039 | 0.0009 | ~0.22/255 | 60.5% | 5.5% | 0.0468 | 67.5% |
+| DenseNet-121 (s42) | PGD (10 steps, alpha=eps/2) | 0.0039 | 0.0009 | ~0.22/255 | 60.5% | 0.0% | 0.0000 | 76.5% |
+| 3-Seed Ensemble | FGSM (1 step) | 0.0039 | 0.0009 | ~0.22/255 | 63.5% | 6.0% | 0.1272 | 66.5% |
+| 3-Seed Ensemble | PGD (10 steps, alpha=eps/2) | 0.0039 | 0.0009 | ~0.22/255 | 63.5% | 0.0% | 0.0000 | 73.0% |
+| DenseNet-121 (s42) | FGSM (1 step) | 0.0078 | 0.0018 | ~0.45/255 | 60.5% | 3.5% | 0.0328 | 73.0% |
+| DenseNet-121 (s42) | PGD (10 steps, alpha=eps/2) | 0.0078 | 0.0018 | ~0.45/255 | 60.5% | 0.0% | 0.0000 | 77.5% |
+| 3-Seed Ensemble | FGSM (1 step) | 0.0078 | 0.0018 | ~0.45/255 | 63.5% | 3.5% | 0.0719 | 71.5% |
+| 3-Seed Ensemble | PGD (10 steps, alpha=eps/2) | 0.0078 | 0.0018 | ~0.45/255 | 63.5% | 0.0% | 0.0000 | 75.5% |
+| DenseNet-121 (s42) | FGSM (1 step) | 0.0157 | 0.0035 | ~0.90/255 | 60.5% | 4.0% | 0.0638 | 74.0% |
+| DenseNet-121 (s42) | PGD (10 steps, alpha=eps/2) | 0.0157 | 0.0035 | ~0.90/255 | 60.5% | 0.0% | 0.0000 | 79.0% |
+| 3-Seed Ensemble | FGSM (1 step) | 0.0157 | 0.0035 | ~0.90/255 | 63.5% | 2.5% | 0.0229 | 73.5% |
+| 3-Seed Ensemble | PGD (10 steps, alpha=eps/2) | 0.0157 | 0.0035 | ~0.90/255 | 63.5% | 0.0% | 0.0000 | 76.5% |
+| DenseNet-121 (s42) | FGSM (1 step) | 0.0314 | 0.0071 | ~1.81/255 | 60.5% | 6.5% | 0.1007 | 73.5% |
+| DenseNet-121 (s42) | PGD (10 steps, alpha=eps/2) | 0.0314 | 0.0071 | ~1.81/255 | 60.5% | 0.0% | 0.0000 | 80.0% |
+| 3-Seed Ensemble | FGSM (1 step) | 0.0314 | 0.0071 | ~1.81/255 | 63.5% | 4.0% | 0.0326 | 73.0% |
+| 3-Seed Ensemble | PGD (10 steps, alpha=eps/2) | 0.0314 | 0.0071 | ~1.81/255 | 63.5% | 0.0% | 0.0000 | 76.5% |

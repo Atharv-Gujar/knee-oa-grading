@@ -22,7 +22,8 @@ Based on the saved evaluation reports:
 ## Known Limitations
 - **Single-Knee Crops:** The model strictly expects square-cropped, single-knee X-rays (like the OAI dataset). It is not validated on full bilateral radiographs or wide-strip geometries.
 - **External Generalization:** Performance dropped substantially on an independent dataset (macro-F1 ~0.31 vs ~0.71 on the native test set), largely due to domain shift and image geometry.
-- **Adversarial Vulnerability:** The served 3-seed `DenseNet-121` logit ensemble is highly vulnerable to adversarial noise. Offline testing on the full ensemble demonstrated accuracy dropping to `0.0%` within 10 PGD steps (`eps=1/255`), as documented in `docs/security_report.md`.
+- **Adversarial Vulnerability:** The CNN models (both single and ensemble) are highly vulnerable to adversarial noise. Offline testing demonstrated accuracy dropping to `0.0%` within 10 PGD steps using a virtually imperceptible tensor `eps=1/255` (approx 0.22/255 grey levels). See `docs/security_report.md`.
+- **Docker Deployment:** Dockerfile provided, not built or tested (Docker not installed).
 
 ## Not Included in this Repository
 - **Datasets:** This repo does not contain the raw OAI or Gornale & Patravali images. No dataset images are redistributed except figures and sample grids with attribution.
