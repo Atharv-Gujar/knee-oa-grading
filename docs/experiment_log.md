@@ -408,6 +408,24 @@ corrected. This correction is committed separately from the erroneous commit.
 | 2026-12-18 18:56 | scratch_cnn_base_s44 | scratchcnn_base_s44.yaml | 944621a | completed |
 
 
+### [2026-12-12] ScratchCNN Baseline (Corrected)
+**Run tag:** scratch_cnn_nofreeze_s42, s43, s44
+**Goal:** Run a from-scratch baseline performance using a small custom 4-block CNN correctly (without erroneously applying reeze_epochs to a random initialization).
+**Method:** Randomly initialised CNN, trained identically to the pretrained models (AdamW, cosine, batch 32, early stopping on val macro-F1) but with reeze_epochs: 0.
+**Results (Validation only, n=3 seeds):**
+
+| Metric | Flawed Baseline (Frozen) | Corrected Baseline (No Freeze) |
+|---|---|---|
+| Accuracy | 0.4657 +/- 0.0131 | 0.4516 +/- 0.0328 |
+| Macro-F1 | 0.2600 +/- 0.0198 | 0.2356 +/- 0.0489 |
+| Recall KL0 | 0.9319 +/- 0.0168 | 0.9431 +/- 0.0198 |
+| Recall KL1 | 0.0000 +/- 0.0000 | 0.0000 +/- 0.0000 |
+| Recall KL2 | 0.1682 +/- 0.0484 | 0.1368 +/- 0.0788 |
+| Recall KL3 | 0.4088 +/- 0.0553 | 0.3270 +/- 0.1607 |
+| Recall KL4 | 0.0000 +/- 0.0000 | 0.0000 +/- 0.0000 |
+
+**Decision:** This small CNN with this recipe collapsed to majority-class guessing (ignoring KL1 and KL4 completely), validating that the model either lacks the capacity or the pretrained priors necessary to learn effectively on this dataset.
+
 ### [2026-12-12] ScratchCNN Baseline
 **Run tag:** scratch_cnn_base_s42, s43, s44
 **Goal:** Establish a from-scratch baseline performance using a small custom 4-block CNN, validating that the pretrained ResNet/DenseNet/EfficientNet models fundamentally offer value.
@@ -416,4 +434,7 @@ corrected. This correction is committed separately from the erroneous commit.
 - Accuracy: 0.4657 +/- 0.0131
 - Macro-F1: 0.2600 +/- 0.0198
 - Recall per class: KL0: 0.9319 +/- 0.0168 | KL1: 0.0000 +/- 0.0000 | KL2: 0.1682 +/- 0.0484 | KL3: 0.4088 +/- 0.0553 | KL4: 0.0000 +/- 0.0000
-**Decision:** The from-scratch CNN completely collapses to majority-class guessing (recalling nearly 93% of KL0s while entirely ignoring KL1 and KL4). It proves that the transfer learning from ImageNet (where pre-trained Macro-F1 easily cleared ~0.70) is absolutely essential for learning meaningful OA severity features on this relatively small dataset.
+**Flaw Identified:** The reeze_epochs parameter (from the pretrained recipe) was accidentally applied to this randomly initialised network. Freezing layers makes no sense without a pretrained backbone. Therefore, this baseline is flawed and should not be used to draw conclusions about transfer learning.
+| 2026-12-19 11:20 | scratch_cnn_nofreeze_s42 | scratchcnn_nofreeze_s42.yaml | 221e39e | completed |
+| 2026-12-19 11:36 | scratch_cnn_nofreeze_s43 | scratchcnn_nofreeze_s43.yaml | 221e39e | completed |
+| 2026-12-19 11:43 | scratch_cnn_nofreeze_s44 | scratchcnn_nofreeze_s44.yaml | 221e39e | completed |
