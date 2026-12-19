@@ -18,12 +18,6 @@ import torch.nn as nn
 
 
 def create_model(cfg: dict) -> nn.Module:
-    model_name = cfg["model"]["name"]
-    num_classes = cfg["model"].get("num_classes", 5)
-    
-    if model_name == "scratch_cnn":
-        return ScratchCNN(num_classes=num_classes)
-
     """Create a timm model from the experiment config.
 
     Args:
@@ -33,6 +27,12 @@ def create_model(cfg: dict) -> nn.Module:
     Returns:
         A PyTorch nn.Module ready for training.
     """
+    model_name = cfg["model"]["name"]
+    num_classes = cfg["model"].get("num_classes", 5)
+
+    if model_name == "scratch_cnn":
+        return ScratchCNN(num_classes=num_classes)
+
     model_cfg = cfg.get("model", {})
     model_name = model_cfg.get("name", "resnet50")
     pretrained = model_cfg.get("pretrained", True)
