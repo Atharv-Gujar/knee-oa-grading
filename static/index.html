@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <title>Knee OA Detection</title>
     <style>
@@ -28,11 +29,11 @@
         <h3>Upload Image (PNG/JPG, Max 5MB)</h3>
         <input type="file" id="fileInput" accept="image/png, image/jpeg" />
         <br/>
-        <label>API key (if required): <input type="password" id="apiKey" autocomplete="off" /></label>
+        <label>API key: <input type="password" id="apiKey" autocomplete="off" /></label>
         <br/><br/>
         <button id="submitBtn">Analyze</button>
         <br/>
-        <img id="preview" />
+        <img id="preview" style="display: none;" />
     </div>
     
     <div id="loading">Processing... This may take up to 25 seconds on CPU.</div>
@@ -44,7 +45,7 @@
         <h4>Probabilities</h4>
         <div id="probBars"></div>
         <h4>Grad-CAM (PRIMARY features.norm5, seed 42)</h4>
-        <img id="heatmap" />
+        <img id="heatmap" style="display: none;" />
     </div>
 
     <script src="/static/app.js"></script>

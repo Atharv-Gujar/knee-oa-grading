@@ -133,3 +133,49 @@ def test_missing_checkpoints_exit(monkeypatch):
         predict_service.init_models()
     
     assert str(excinfo.value) == "model checkpoints missing, see README section Not Included"
+
+
+def test_csp_and_html_images():
+    res = client.get("/")
+    assert res.status_code == 200
+    csp = res.headers.get("Content-Security-Policy", "")
+    assert "img-src 'self' data: blob:" in csp
+    
+    # Check that all img tags have src or are hidden
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(res.text, "html.parser")
+    for img in soup.find_all("img"):
+        has_src = bool(img.get("src"))
+        is_hidden = img.has_attr("hidden") or ("display: none" in img.get("style", ""))
+        assert has_src or is_hidden, f"Image {img} is missing src and not hidden"
+
+def test_heatmap_decodes_as_png(monkeypatch):
+    # Quick predict test to verify valid PNG decoding
+    # Since we don't want to load actual models, we just run the endpoint
+    from app import predict_service
+    
+    def fake_predict(content):
+        # Return fake 1x1 png base64
+        import base64
+        fake_png = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB\x82'
+        return {
+            "label": "KL0",
+            "probabilities": {"KL0": 1.0, "KL1": 0.0, "KL2": 0.0, "KL3": 0.0, "KL4": 0.0},
+            "warnings": [],
+            "gradcam_base64": base64.b64encode(fake_png).decode('utf-8')
+        }
+    monkeypatch.setattr(predict_service, 'predict', fake_predict)
+    
+    img_bytes = create_test_image()
+    res = client.post("/predict", files={"file": ("test.png", img_bytes, "image/png")})
+    assert res.status_code == 200
+    data = res.json()
+    
+    import base64
+    from PIL import Image
+    import io
+    
+    decoded = base64.b64decode(data["gradcam_base64"])
+    # This should not raise an error
+    img = Image.open(io.BytesIO(decoded))
+    assert img.format == "PNG"

@@ -33,7 +33,7 @@ app.add_middleware(
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     return response
@@ -132,7 +132,16 @@ async def predict_endpoint(request: Request, file: UploadFile = File(...), x_api
 
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# Subclass StaticFiles to set headers
+class NoCacheStaticFiles(StaticFiles):
+    def is_not_modified(self, response_headers, request_headers) -> bool:
+        return False
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+        return response
+
+app.mount("/static", NoCacheStaticFiles(directory="static"), name="static")
 
 @app.get("/")
 def index():

@@ -84,6 +84,7 @@ submitBtn.addEventListener('click', async () => {
         }
         
         heatmap.src = "data:image/png;base64," + data.gradcam_base64;
+        heatmap.style.display = "block";
         resultDiv.style.display = 'block';
         
     } catch (e) {
