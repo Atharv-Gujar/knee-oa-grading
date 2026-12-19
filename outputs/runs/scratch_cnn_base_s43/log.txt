@@ -1,0 +1,135 @@
+============================================================
+TRAINING: scratch_cnn  [run_tag=scratch_cnn_base_s43]
+Run dir: C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\scratch_cnn_base_s43
+============================================================
+  Device:  cuda
+  Python:  3.13.14
+  PyTorch: 2.11.0+cu128
+  [W&B] WANDB_MODE=disabled — logging disabled
+
+Loading data...
+============================================================
+TRAINING: scratch_cnn  [run_tag=scratch_cnn_base_s43]
+Run dir: C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\scratch_cnn_base_s43
+============================================================
+  Device:  cuda
+  Python:  3.13.14
+  PyTorch: 2.11.0+cu128
+  [W&B] WANDB_MODE=disabled — logging disabled
+
+Loading data...
+  Train:   5778 images
+  Val:     826 images
+  Sampler: none
+  Loss:    cross_entropy
+  Class counts (train): {0: 2286, 1: 1046, 2: 1516, 3: 757, 4: 173}
+
+Creating model...
+  Model:      scratch_cnn
+  Parameters: 390,661 total, 390,661 trainable
+  AMP: enabled
+
+  Stage 1: Backbone frozen (1,285 trainable params)
+
+Starting training for 30 epoch(s)...
+
+============================================================
+TRAINING: scratch_cnn  [run_tag=scratch_cnn_base_s43]
+Run dir: C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\scratch_cnn_base_s43
+============================================================
+  Device:  cuda
+  Python:  3.13.14
+  PyTorch: 2.11.0+cu128
+  [W&B] WANDB_MODE=disabled — logging disabled
+
+Loading data...
+  Train:   5778 images
+  Val:     826 images
+  Sampler: none
+  Loss:    cross_entropy
+  Class counts (train): {0: 2286, 1: 1046, 2: 1516, 3: 757, 4: 173}
+
+Creating model...
+  Model:      scratch_cnn
+  Parameters: 390,661 total, 390,661 trainable
+  AMP: enabled
+
+  Stage 1: Backbone frozen (1,285 trainable params)
+
+Starting training for 30 epoch(s)...
+
+  Epoch 1/30 | Train Loss: 1.4434 | Val Acc: 0.3971 | Val F1: 0.1137 | LR: 9.97e-05 | Time: 73.2s
+    >> New best macro-F1: 0.1137 (saved best.pt)
+  Epoch 2/30 | Train Loss: 1.4089 | Val Acc: 0.3983 | Val F1: 0.1157 | LR: 9.89e-05 | Time: 17.8s
+    >> New best macro-F1: 0.1157 (saved best.pt)
+  Epoch 3/30 | Train Loss: 1.4060 | Val Acc: 0.3971 | Val F1: 0.1137 | LR: 9.76e-05 | Time: 17.4s
+  --- Unfreezing backbone (390,661 trainable params) ---
+  Epoch 4/30 | Train Loss: 1.4075 | Val Acc: 0.4068 | Val F1: 0.1417 | LR: 9.97e-05 | Time: 17.2s
+    >> New best macro-F1: 0.1417 (saved best.pt)
+  Epoch 5/30 | Train Loss: 1.3936 | Val Acc: 0.4056 | Val F1: 0.1841 | LR: 9.87e-05 | Time: 17.2s
+    >> New best macro-F1: 0.1841 (saved best.pt)
+  Epoch 6/30 | Train Loss: 1.3885 | Val Acc: 0.4092 | Val F1: 0.1879 | LR: 9.70e-05 | Time: 16.9s
+    >> New best macro-F1: 0.1879 (saved best.pt)
+  Epoch 7/30 | Train Loss: 1.3825 | Val Acc: 0.4031 | Val F1: 0.1915 | LR: 9.47e-05 | Time: 16.8s
+    >> New best macro-F1: 0.1915 (saved best.pt)
+  Epoch 8/30 | Train Loss: 1.3748 | Val Acc: 0.4031 | Val F1: 0.1498 | LR: 9.19e-05 | Time: 16.8s
+  Epoch 9/30 | Train Loss: 1.3673 | Val Acc: 0.4031 | Val F1: 0.1370 | LR: 8.84e-05 | Time: 16.6s
+  Epoch 10/30 | Train Loss: 1.3499 | Val Acc: 0.3947 | Val F1: 0.1336 | LR: 8.45e-05 | Time: 16.8s
+  Epoch 11/30 | Train Loss: 1.3353 | Val Acc: 0.4443 | Val F1: 0.2197 | LR: 8.01e-05 | Time: 16.5s
+    >> New best macro-F1: 0.2197 (saved best.pt)
+  Epoch 12/30 | Train Loss: 1.3194 | Val Acc: 0.4262 | Val F1: 0.2184 | LR: 7.52e-05 | Time: 16.6s
+  Epoch 13/30 | Train Loss: 1.3007 | Val Acc: 0.4516 | Val F1: 0.2486 | LR: 7.01e-05 | Time: 16.7s
+    >> New best macro-F1: 0.2486 (saved best.pt)
+  Epoch 14/30 | Train Loss: 1.2828 | Val Acc: 0.4165 | Val F1: 0.1798 | LR: 6.47e-05 | Time: 16.7s
+  Epoch 15/30 | Train Loss: 1.2656 | Val Acc: 0.4479 | Val F1: 0.2499 | LR: 5.91e-05 | Time: 16.7s
+    >> New best macro-F1: 0.2499 (saved best.pt)
+  Epoch 16/30 | Train Loss: 1.2491 | Val Acc: 0.4613 | Val F1: 0.2575 | LR: 5.34e-05 | Time: 16.9s
+    >> New best macro-F1: 0.2575 (saved best.pt)
+  Epoch 17/30 | Train Loss: 1.2396 | Val Acc: 0.4334 | Val F1: 0.2227 | LR: 4.76e-05 | Time: 16.1s
+  Epoch 18/30 | Train Loss: 1.2230 | Val Acc: 0.4455 | Val F1: 0.2280 | LR: 4.19e-05 | Time: 16.3s
+  Epoch 19/30 | Train Loss: 1.2153 | Val Acc: 0.3584 | Val F1: 0.2418 | LR: 3.63e-05 | Time: 16.7s
+  Epoch 20/30 | Train Loss: 1.2091 | Val Acc: 0.4831 | Val F1: 0.3121 | LR: 3.09e-05 | Time: 16.9s
+    >> New best macro-F1: 0.3121 (saved best.pt)
+  Epoch 21/30 | Train Loss: 1.2012 | Val Acc: 0.4613 | Val F1: 0.2612 | LR: 2.58e-05 | Time: 16.6s
+  Epoch 22/30 | Train Loss: 1.1905 | Val Acc: 0.4613 | Val F1: 0.2602 | LR: 2.09e-05 | Time: 16.4s
+  Epoch 23/30 | Train Loss: 1.1859 | Val Acc: 0.4915 | Val F1: 0.2919 | LR: 1.65e-05 | Time: 16.3s
+  Epoch 24/30 | Train Loss: 1.1821 | Val Acc: 0.4540 | Val F1: 0.2438 | LR: 1.26e-05 | Time: 16.3s
+  Epoch 25/30 | Train Loss: 1.1816 | Val Acc: 0.4843 | Val F1: 0.2969 | LR: 9.14e-06 | Time: 16.4s
+  Epoch 26/30 | Train Loss: 1.1765 | Val Acc: 0.4843 | Val F1: 0.2852 | LR: 6.27e-06 | Time: 16.5s
+  Epoch 27/30 | Train Loss: 1.1706 | Val Acc: 0.4806 | Val F1: 0.2823 | LR: 3.99e-06 | Time: 17.0s
+    >> Early stopping after 7 epochs without improvement
+
+============================================================
+Training complete. Final validation evaluation:
+
+==================================================
+Validation Results
+==================================================
+  Accuracy:            0.4806
+  Macro-F1:            0.2823
+  Quadratic W. Kappa:  0.4893
+  MAE (grades):        0.8220
+  +-1 Grade Accuracy:  0.7397
+
+  Per-class metrics:
+  Grade    Prec   Recall     F1  Support
+  ----------------------------------
+  KL0     0.493    0.915  0.641      328
+  KL1     0.000    0.000  0.000      153
+  KL2     0.398    0.222  0.285      212
+  KL3     0.500    0.472  0.485      106
+  KL4     0.000    0.000  0.000       27
+
+  Confusion Matrix:
+           KL0   KL1   KL2   KL3   KL4
+  KL0      300     0    21     7     0
+  KL1      131     0    14     8     0
+  KL2      152     0    47    13     0
+  KL3       22     0    34    50     0
+  KL4        3     0     2    22     0
+
+  Results saved to C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\scratch_cnn_base_s43\metrics.json
+
+Run dir:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\scratch_cnn_base_s43
+Metrics:  C:\d drive material\Ai_Osterarthritis_Detection\outputs\runs\scratch_cnn_base_s43\metrics.json
+============================================================
