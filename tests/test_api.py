@@ -140,6 +140,8 @@ def test_csp_and_html_images():
     assert res.status_code == 200
     csp = res.headers.get("Content-Security-Policy", "")
     assert "img-src 'self' data: blob:" in csp
+    assert "script-src 'self' 'unsafe-inline'" not in csp
+    assert "script-src 'self'" in csp
     
     # Check that all img tags have src or are hidden
     from bs4 import BeautifulSoup

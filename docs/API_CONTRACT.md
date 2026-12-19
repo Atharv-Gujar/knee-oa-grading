@@ -7,7 +7,7 @@ Accepts a multipart form data request containing an image file.
 **Request:**
 - Content-Type: multipart/form-data
 - Body:
-  - image: The image file to analyze (PNG or JPEG). Max size: 5 MB.
+  - file: The image file to analyze (PNG or JPEG). Max size: 5 MB.
 
 **Response (200 OK):**
 `json
