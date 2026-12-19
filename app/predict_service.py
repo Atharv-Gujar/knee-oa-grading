@@ -50,7 +50,8 @@ def init_models():
     for tag, expected_hash in FROZEN_HASHES.items():
         ckpt_path = RUNS_DIR / tag / "best.pt"
         if not ckpt_path.exists():
-            raise FileNotFoundError(f"Missing {ckpt_path}")
+            import sys
+            sys.exit("model checkpoints missing, see README section Not Included")
         verify_hash(ckpt_path, expected_hash)
         
         cfg_path = RUNS_DIR / tag / "config.yaml"

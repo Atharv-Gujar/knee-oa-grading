@@ -424,7 +424,7 @@ corrected. This correction is committed separately from the erroneous commit.
 | Recall KL3 | 0.4088 +/- 0.0553 | 0.3270 +/- 0.1607 |
 | Recall KL4 | 0.0000 +/- 0.0000 | 0.0000 +/- 0.0000 |
 
-**Decision:** This small CNN with this recipe collapsed to majority-class guessing (ignoring KL1 and KL4 completely), validating that the model either lacks the capacity or the pretrained priors necessary to learn effectively on this dataset.
+**Decision:** This small CNN with this recipe did not learn beyond the majority class, the cause was not diagnosed (capacity, optimisation recipe, early stopping on a flat macro-F1 plateau, or lack of pretraining).
 
 ### [2026-12-12] ScratchCNN Baseline
 **Run tag:** scratch_cnn_base_s42, s43, s44

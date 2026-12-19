@@ -12,6 +12,15 @@ from app.predict_service import predict
 
 app = FastAPI()
 
+@app.on_event("startup")
+def startup_event():
+    import sys
+    from app.predict_service import RUNS_DIR, FROZEN_HASHES
+    for tag in FROZEN_HASHES.keys():
+        if not (RUNS_DIR / tag / "best.pt").exists():
+            sys.exit("model checkpoints missing, see README section Not Included")
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],

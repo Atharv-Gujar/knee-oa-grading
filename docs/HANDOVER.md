@@ -1,8 +1,22 @@
-# Handover Notesnn## Staten- Final evaluations frozen. Commit 77daa48 is HEAD.n- PENDING items 1 and 2 (footnote fixes, SA-1 I;16 reconciliation) were already completed by prior agents.n- PENDING item 3 (Grad-CAM) is uncommitted and waiting. Modified src/explain.py; untracked scripts/make_gradcam.py, tests/test_explain.py, docs/gradcam_notes.md.n- PENDING item 4 (Demo App) is untouched.n- Stray files: install-v2.sh (scratch_layer.py was not found).nn## Decisions & Open Itemsn- Proceed with Grad-CAM review and run as per PENDING item 3 next (awaiting user approval).n- Do not run Demo app setup until Grad-CAM is finished and explicitly approved.n
-n## Architecture Deviation (Part 1)n- The original synopsis mentioned Flask and Flutter for the backend and frontend.n- **Deviation:** The project is now entirely web-based using FastAPI as the backend and a plain HTML/CSS/JS page served by FastAPI as the frontend. No Flutter or Flask will be used.n
-n## Part 3 Completedn- Offline Adversarial robustness tested. Results saved to outputs/results/robustness/robustness.json. Model is highly vulnerable to PGD/FGSM.n- Security report finalized.n- Dockerfile and README setup complete.n
+# Project Handover Document
 
-## Part 1 Review Pack Ratings
-- Ratings returned by doctors may contain names. To maintain privacy, DO NOT commit them to git.
-- Store the completed CSVs in outputs/review_pack/completed/ which is gitignored via the !outputs/review_pack/*.csv tracking rule exception (all *.csv are kept out of git unless explicitly added).
-- Verify tracking status using git check-ignore -v <path> before copying files.
+## Final State
+- The Knee OA Detection API is fully functional, using FastAPI and serving a fixed HTML/JS frontend.
+- The machine learning prototype uses a frozen DenseNet-121 3-seed logit ensemble.
+- A from-scratch CNN baseline was evaluated (without layer freezing) but failed to learn beyond the majority class.
+- The pipeline was verified entirely offline with respect to adversarial robustness, confirming a 0.0% accuracy under a standard PGD attack.
+- The git history is clean of large matrix files, generated Grad-CAM images, and review pack PDFs.
+
+## What is Done
+- **Backend/Frontend**: FastAPI secured with API key and rate limits, coupled with a lightweight vanilla JS frontend.
+- **Model Evaluation**: Ensemble metrics (macro-F1 ~0.709) and from-scratch CNN baseline properly recorded. 
+- **Security Audit**: PGD and FGSM robustness metrics computed on the ensemble and fully documented.
+- **Tests**: 117 tests passing cleanly in a fresh clone (skipping gracefully if checkpoints/data are missing).
+- **Packaging**: Dockerfile provided for streamlined deployment.
+
+## What is Open
+- **Doctor Review**: The review pack is generated but has not yet been reviewed by clinical experts.
+- **Knee Detection**: Automated bounding box cropping (knee detection) is not built; the pipeline currently expects pre-cropped inputs.
+- **Docker**: The Dockerfile is untested since Docker was not installed on the local host machine.
+- **Web UI Test**: The web page itself is not covered by an automated browser test (e.g., Selenium/Playwright).
+- **From-Scratch Baseline**: The specific cause of the from-scratch baseline failure was undiagnosed (whether due to capacity, optimization recipe, early stopping, or lack of pretraining).

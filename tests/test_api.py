@@ -23,6 +23,11 @@ def test_health():
     assert res.status_code == 200
 
 def test_valid_image():
+    from app.predict_service import RUNS_DIR, FROZEN_HASHES
+    for tag in FROZEN_HASHES:
+        if not (RUNS_DIR / tag / 'best.pt').exists():
+            pytest.skip('model checkpoints missing')
+
     # Since we can't reliably load the exact models during a quick test without freezing, 
     # we'll test the API logic leading up to the 500 or 200.
     # Actually predict() is called. We'll pass a valid small image. 
@@ -113,3 +118,18 @@ def test_js_syntax():
         pytest.fail(f"JS syntax check failed: {e.stderr}")
     except FileNotFoundError:
         pytest.fail("node is not installed or not in PATH")
+
+
+def test_missing_checkpoints_exit(monkeypatch):
+    from app import predict_service
+    # Clear models if any
+    predict_service.models.clear()
+    
+    # Fake FROZEN_HASHES so it looks for a dummy
+    monkeypatch.setattr(predict_service, 'FROZEN_HASHES', {'dummy_tag_not_exist': 'dummyhash'})
+    
+    import pytest
+    with pytest.raises(SystemExit) as excinfo:
+        predict_service.init_models()
+    
+    assert str(excinfo.value) == "model checkpoints missing, see README section Not Included"

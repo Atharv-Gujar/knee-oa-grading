@@ -76,6 +76,9 @@ def _get_val_items(n: int = 20) -> list[Path]:
 
 @pytest.fixture(scope="module")
 def val_paths():
+    import os
+    if not os.path.exists('data/raw/val'):
+        pytest.skip('data/raw/val not found')
     paths = _get_val_items(20)
     assert len(paths) == 20, f"Expected 20 val images, found {len(paths)}"
     return paths
