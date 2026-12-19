@@ -1,0 +1,121 @@
+{
+  "accuracy": 0.4854721549636804,
+  "macro_f1": 0.2842316142955714,
+  "quadratic_weighted_kappa": 0.4851336527914093,
+  "mae_grades": 0.8256658595641646,
+  "within_one_grade_accuracy": 0.7336561743341404,
+  "per_class": {
+    "KL0": {
+      "precision": 0.49429037520391517,
+      "recall": 0.9237804878048781,
+      "f1": 0.6439957492029755,
+      "support": 328
+    },
+    "KL1": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 153
+    },
+    "KL2": {
+      "precision": 0.4351851851851852,
+      "recall": 0.22169811320754718,
+      "f1": 0.29375,
+      "support": 212
+    },
+    "KL3": {
+      "precision": 0.4857142857142857,
+      "recall": 0.4811320754716981,
+      "f1": 0.4834123222748815,
+      "support": 106
+    },
+    "KL4": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 27
+    }
+  },
+  "confusion_matrix": [
+    [
+      303,
+      0,
+      19,
+      6,
+      0
+    ],
+    [
+      129,
+      0,
+      12,
+      12,
+      0
+    ],
+    [
+      152,
+      0,
+      47,
+      13,
+      0
+    ],
+    [
+      27,
+      0,
+      28,
+      51,
+      0
+    ],
+    [
+      2,
+      0,
+      2,
+      23,
+      0
+    ]
+  ],
+  "num_samples": 826,
+  "run_tag": "scratch_cnn_nofreeze_s42",
+  "config": {
+    "model": {
+      "name": "scratch_cnn",
+      "num_classes": 5
+    },
+    "data": {
+      "train_dir": "data/raw/train",
+      "val_dir": "data/raw/val",
+      "test_dir": "data/raw/test",
+      "image_size": 224
+    },
+    "variant": "nofreeze",
+    "training": {
+      "seed": 42,
+      "batch_size": 32,
+      "epochs": 30,
+      "lr": 0.0001,
+      "loss": "cross_entropy",
+      "optimizer": "adamw",
+      "scheduler": "cosine",
+      "patience": 10,
+      "use_amp": true,
+      "freeze_epochs": 0
+    }
+  },
+  "seed": 42,
+  "best_val_macro_f1": 0.31746184157277046,
+  "epochs_trained": 26,
+  "device": "cuda",
+  "timestamp": "2026-12-19T11:20:18.085271",
+  "git_commit": "221e39e",
+  "package_versions": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "timm": "1.0.30",
+    "albumentations": "2.0.8",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "PyYAML": "6.0.3",
+    "grad-cam": "1.5.7",
+    "opencv-python": "5.0.0"
+  }
+}
